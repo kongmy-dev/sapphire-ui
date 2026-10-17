@@ -1,0 +1,56 @@
+EXPERIMENT 4 - asChild without radix-ui (spikes/slot)
+
+Question: can asChild work without radix-ui, so that button, badge and card
+import no Radix?
+
+STATUS: NOT RUN. The session was stopped on request before any install, code
+or test for this experiment.
+VERDICT: none. There is no evidence for or against.
+
+MEASURED (everything that exists)
+  Current versions, from `bun pm view <pkg> version` on 2026-10-17:
+    react 19.3.1, react-dom 19.3.1, radix-ui 1.8.1,
+    @happy-dom/global-registrator 21.0.3, @testing-library/react 16.3.3,
+    @testing-library/dom 10.4.2, @testing-library/user-event 14.6.8
+  These seven were installed together and ran under bun 1.4.3 in
+  spikes/happy-dom-radix, so they resolve together.
+  `grep -rhoE "@radix-ui/react-[a-z-]+" src registry | sort | uniq -c`
+    reports 4 occurrences of @radix-ui/react-slot across src and registry.
+  Root package.json (read): @radix-ui/react-slot is a peerDependency (^1.0.0)
+    and a devDependency (^1.5.0). Dropping it from the components would also be
+    a peer-dependency change for consumers (inferred).
+
+DOCUMENTATION CLAIMS, UNVERIFIED
+  Source: a docs excerpt for @radix-ui/react-slot fetched with ctx7. The
+  installed source and Radix's own tests were NOT read, so none of this is
+  confirmed:
+    on* handlers present on both sides: the child's handler runs first and its
+      return value is returned, then the slot's handler runs
+    style: merged, child wins per key
+    className: joined with a space, slot first
+    aria-describedby: ids concatenated and de-duplicated (not in the brief's
+      list of merge rules)
+    ref: composed; not passed to a Fragment child
+    lazy children are unwrapped; falsy children render nothing; truthy children
+      that are not a single element throw
+
+NOT RUN
+  package.json and install in spikes/slot (the folder holds only .gitignore
+    and this file)
+  Reading the installed radix-ui Slot source to confirm every merge rule
+  Fetching Radix's slot.test.tsx at the tag matching the installed version
+    (no tag looked up)
+  lib/slot.tsx (not written)
+  Every case of Radix's slot tests against radix-ui's Slot: not run
+  Every case of Radix's slot tests against lib/slot: not run
+  Callback ref and object ref both receiving the node: not run, either slot
+  A child carrying its own ref prop: not run, either slot
+  Button with asChild rendering <a href>, merged classes and both click
+    handlers: not run, either slot
+  renderToStaticMarkup identical output for both slots: not run
+  Slottable: src/components/ui/AdminLayout.tsx not read; whether lib/slot needs
+    a Slottable: not run; the alternative without one: not written
+  Minified and gzipped bytes of lib/slot and of radix-ui's Slot module: not run
+  Proof that a button module importing lib/slot pulls in no radix-ui code
+    (react external, inspect the bundle): not run
+  Button, Badge and Card sources: not read
