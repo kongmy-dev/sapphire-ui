@@ -1,0 +1,2 @@
+[test]
+preload = ["./pitfalls/dynamic-preload.ts"]

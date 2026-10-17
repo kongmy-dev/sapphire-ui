@@ -1,0 +1,469 @@
+EXPERIMENT 3 - bun test + happy-dom + Radix (spikes/happy-dom-radix)
+
+Question: can bun test with happy-dom run a Radix dialog (portal, focus trap,
+Escape, outside click), and which other Radix primitives work there?
+
+VERDICT: YES. All 6 dialog behaviours and all 10 requested primitive probes
+pass with ZERO polyfills. 7 more primitives used by the library also pass
+(23 of 23). Everything below is MEASURED unless it is labelled inferred or
+unverified. Items that were not run are listed under NOT RUN.
+
+Run was cut short on request: wrap-up, no new tests after the last collected run.
+
+ENVIRONMENT (measured)
+  bun 1.4.3, macOS arm64
+  react 19.3.1, react-dom 19.3.1, radix-ui 1.8.1
+  @happy-dom/global-registrator 21.0.3 (pulls happy-dom 21.0.3)
+  @testing-library/react 16.3.3, @testing-library/dom 10.4.2,
+  @testing-library/user-event 14.6.8
+  Exact pins in package.json; versions came from `bun pm view <pkg> version`
+  on 2026-10-17.
+
+SETUP
+  bunfig.toml: [test] preload = ["./happydom.ts", "./testing-library.ts"]
+  happydom.ts           GlobalRegistrator.register()
+  testing-library.ts    afterEach(cleanup)
+  Two separate preload files, register first. See PITFALL 1 for why.
+
+RESULTS, NO POLYFILLS
+  First run of dialog.test.tsx and probes.test.tsx, before extra-probes.test.tsx existed:
+    16 pass / 0 fail / 72 expect() calls / "Ran 16 tests across 2 files. [416.00ms]"
+  Per-test lines are in the COMMANDS section (`$ bun test`, 23 tests).
+
+  dialog.test.tsx
+    1 PASS  trigger click opens it; content is a direct child of document.body,
+            outside the render container; role=dialog has name (title) and
+            description
+    2 PASS  focus moves from the trigger to the first tabbable element inside
+    3 PASS  Tab from the last element reaches the first; Shift+Tab from the
+            first reaches the last
+    4 PASS  Escape closes it and focus returns to the trigger
+    5 PASS  user.pointer press on the overlay closes it. Control in the same
+            test: a press on a button inside the content leaves it open and
+            onOpenChange is not called
+    6 PASS  while open: render container has aria-hidden="true", the body has
+            data-scroll-locked and computed overflow "hidden"; all three are
+            back to normal after Escape
+  probes.test.tsx
+    PASS  DropdownMenu opens with Enter; ArrowDown/ArrowDown/ArrowUp move focus
+          between items
+    PASS  Select opens (pointer) and choosing an option updates the value
+          (onValueChange("banana"), trigger text "Banana")
+    PASS  Popover opens and closes on Escape
+    PASS  Tooltip appears on keyboard focus (role=tooltip)
+    PASS  Tabs: ArrowRight selects the next tab and shows its panel
+    PASS  Checkbox toggles with Space (true, false)
+    PASS  Switch toggles with Space (true, false)
+    PASS  Slider: ArrowRight 50 -> 51
+    PASS  Accordion opens with Enter
+    PASS  ScrollArea renders its viewport (render-only check, nothing else)
+  extra-probes.test.tsx (the other Radix packages the library depends on)
+    PASS  Avatar (fallback shown; the image never loads, see NOT RUN)
+    PASS  HoverCard opens on keyboard focus (openDelay={0}, see PITFALL 5)
+    PASS  Progress, Separator, Toggle (Space), ToggleGroup (ArrowRight, Space)
+    PASS  RadioGroup selects the next radio with ArrowDown, only if the key is
+          held (see PITFALL 3)
+
+POLYFILLS NEEDED: none. The baseline had no failures, so there was nothing for
+a polyfill to fix.
+  happy-dom 21.0.3 already defines ResizeObserver, IntersectionObserver,
+  PointerEvent, DOMRect, matchMedia, Element#hasPointerCapture,
+  Element#setPointerCapture, Element#releasePointerCapture and
+  Element#scrollIntoView (inventory.ts output below). Only their presence was
+  measured. Whether each does real work (for example whether ResizeObserver
+  ever fires a callback) was not run.
+
+  To attribute what each polyfill would fix, experiment.ts deletes an API after
+  happy-dom registers (ABLATE) and can install a small stand-in (POLYFILL).
+  Measured rows (full 23-test suite):
+    ResizeObserver removed     Slider and ScrollArea fail:
+                               "ReferenceError: ResizeObserver is not defined".
+                               An observe/unobserve/disconnect stub class
+                               restores 23 pass.
+    hasPointerCapture removed  Select fails: "target.hasPointerCapture is not a
+                               function". Popover also failed in the full run
+                               but passes alone (1 pass, 0 fail), so that one is
+                               a knock-on from Select's crash (PITFALL 4). The
+                               polyfill `() => false` restores 23 pass.
+    scrollIntoView removed     Select fails: "candidate?.scrollIntoView is not a
+                               function". A no-op restores 23 pass.
+    IntersectionObserver, PointerEvent, DOMRect, matchMedia, setPointerCapture,
+    releasePointerCapture removed one at a time: no test fails. Their
+    polyfills were NOT RUN against a failing baseline; they were only installed
+    in the ALL row. Why PointerEvent is not needed is unverified (guess:
+    user-event builds its own event class when the global is missing).
+    All nine removed: 4 fail (Select, Popover, Slider, ScrollArea).
+    All nine removed plus all nine polyfills: 23 pass.
+  So these three (ResizeObserver, hasPointerCapture, scrollIntoView) are the
+  ones to add if a future happy-dom or another DOM lacks them.
+
+WHAT STILL FAILS: nothing in the 23 tests.
+
+TESTS ARE SENSITIVE (not vacuous), measured with SABOTAGE in experiment.ts:
+    tabIndex forced to -1        tests 2 and 3 fail
+    pointerdown swallowed        test 5 and Select fail
+    Escape keydown swallowed     tests 4 and 6 and Popover fail
+  Stability: --rerun-each=20 gave 460 pass / 0 fail; --randomize seeds 1, 2, 3
+  gave 23 pass each.
+
+WALL TIME (7 runs each, `bun run matrix.ts time 7`; wall = spawn to exit)
+    dialog + probes, 16 tests:  wall median 355 ms (min 346, max 356);
+                                bun-reported median 349 ms
+    all three files, 23 tests:  wall median 415 ms (min 409, max 418);
+                                bun-reported median 408 ms
+  This includes bun start-up and importing the whole radix-ui package.
+
+PITFALLS - what changes how components and tests must be written
+  1. Preload order. A single preload that statically imports
+     @testing-library/react before GlobalRegistrator.register() runs makes
+     every screen query throw "For queries bound to document.body a global
+     document has to be available". Fix measured: register first in its own
+     preload file (what bunfig.toml does), or in one file use
+     `await import("@testing-library/react")` after register()
+     (pitfalls/dynamic-preload.ts passes).
+  2. A modal Radix layer puts pointer-events: none on the body. user-event
+     refuses user.click on page content behind an open modal ("inherits
+     `pointer-events: none`"). An "outside click" in a test has to target the
+     overlay, as test 5 does.
+  3. RadioGroup arrow selection needs the key held. A tapped {ArrowDown}
+     (keydown and keyup back to back) moved focus but left aria-checked
+     "false"; {ArrowDown>} then waitFor then {/ArrowDown} selected it.
+     Cause is inferred from the installed source: radio-group resets
+     isArrowKeyPressedRef on keyup, and roving-focus moves focus inside a
+     setTimeout (react-radio-group/dist/index.mjs lines 348-380,
+     react-roving-focus/dist/index.mjs line 202).
+  4. After a test crashes inside a modal primitive, later tests can fail with
+     misleading errors (Popover: "Unable to find an accessible element with the
+     role button and name Details"). Read the first failure only.
+  5. HoverCard focus-open took 725.78 ms with the default delay and 18.37 ms
+     once openDelay={0} was set (two runs of the extra file). That the default
+     delay is 700 ms is inferred, not read from source.
+  6. With CLAUDECODE or AI_AGENT set in the environment, bun test hides the
+     "(pass)" lines and prints only the summary and failures (measured: the
+     first runs showed only "16 pass 0 fail"). Per-test output needs both
+     unset.
+  7. happy-dom has no layout. getBoundingClientRect() is 0x0, and
+     getComputedStyle returns "" for visibility, animationName, the display of
+     a detached div and inherited pointer-events (inventory.ts). A <style> rule
+     with an attribute selector and !important does apply (overflow "hidden"),
+     which is why the scroll-lock check works. Pointer-position behaviour such
+     as Slider drag is therefore not testable here (inferred; NOT RUN).
+
+NOT RUN
+  Any second DOM implementation as a control (so a failure could not be told
+    apart from a wrong expectation; no failure occurred, so none was needed)
+  Type-check of the spike code (no TypeScript or @types installed)
+  The library's own Dialog, Select or other wrapped components
+  Non-modal Dialog, nested layers, Dialog with CSS animations
+  Tooltip or HoverCard opened by pointer hover; DropdownMenu opened by pointer;
+    Select opened by keyboard or typeahead
+  Slider or ScrollArea driven by pointer position; ScrollArea scrollbars
+  Avatar with a loaded image
+  Roving-focus tests without waitFor (the deferred focus was always awaited)
+  Radix packages the library does not use (AlertDialog, ContextMenu, Toast,
+    Collapsible, Menubar, NavigationMenu, Toolbar, Form and the rest)
+  Any happy-dom version other than 21.0.3; --parallel or --isolate runs
+  The repo's root gate scripts on this folder (only the post-edit hook, which
+    flagged one nesting finding in matrix.ts that was fixed, and
+    `biome check` on the folder, which was clean)
+  The polyfills for IntersectionObserver, PointerEvent, DOMRect, matchMedia,
+    setPointerCapture, releasePointerCapture against a failing baseline
+
+FILES
+  bunfig.toml, happydom.ts, testing-library.ts   preload (the setup)
+  dialog.test.tsx, probes.test.tsx               the requested suite (16 tests)
+  extra-probes.test.tsx                          7 more primitives
+  inventory.ts                                   which browser APIs happy-dom has
+  experiment.ts, matrix.ts                       ablation, polyfill and sabotage runs
+  pitfalls/                                      reproductions of PITFALLS 1-3
+  .gitignore keeps node_modules out; bun.lock pins the install
+
+COMMANDS AND OUTPUT
+  Run from spikes/happy-dom-radix. CLAUDECODE and AI_AGENT unset so that bun
+  prints per-test lines. The absolute path prefix is replaced with <spike>.
+  `bun test` picks up the three *.test.tsx files; pitfalls/*.pitfall.tsx are
+  only run when named.
+
+$ bun --version   (exit 0)
+1.4.3
+
+$ bun pm ls   (exit 0)
+<spike> node_modules (104 installed)
+├── @happy-dom/global-registrator@21.0.3
+├── @testing-library/dom@10.4.2
+├── @testing-library/react@16.3.3
+├── @testing-library/user-event@14.6.8
+├── radix-ui@1.8.1
+├── react@19.3.1
+└── react-dom@19.3.1
+
+$ bun run inventory.ts   (exit 0)
+api       ResizeObserver                   function
+api       IntersectionObserver             function
+api       MutationObserver                 function
+api       PointerEvent                     function
+api       DOMRect                          function
+api       CustomEvent                      function
+api       FocusEvent                       function
+api       matchMedia                       function
+api       Element#hasPointerCapture        function
+api       Element#setPointerCapture        function
+api       Element#releasePointerCapture    function
+api       Element#scrollIntoView           function
+api       Element#getAnimations            function
+api       Document#elementFromPoint        function
+api       Document#createTreeWalker        function
+api       getComputedStyle                 function
+api       visualViewport                   undefined
+api       CSS.supports                     function
+api       requestAnimationFrame            function
+api       MessageChannel                   function
+behaviour tabIndex of button                         0
+behaviour tabIndex of input                          0
+behaviour tabIndex of a[href]                        0
+behaviour tabIndex of div                            -1
+behaviour tabIndex of div[tabindex=0]                0
+behaviour getBoundingClientRect                      0x0
+behaviour computed pointer-events inherited          
+behaviour computed animationName                     
+behaviour computed visibility                        
+behaviour computed display                           
+behaviour style tag attribute selector + !important  hidden
+behaviour focus() fires focusin                      focus,focusin
+behaviour window.innerWidth/innerHeight              1024x768
+behaviour navigator.userAgent                        Mozilla/5.0 (X11; Darwin arm64) AppleWebKit/537.36 (KHTML, like Gecko) HappyDOM/21.0.3
+
+$ bun test   (exit 0)
+bun test v1.4.3 (c6da4a4d3)
+
+dialog.test.tsx:
+(pass) Radix Dialog under bun test + happy-dom > 1. trigger click opens a portalled dialog named by its title and description [27.48ms]
+(pass) Radix Dialog under bun test + happy-dom > 2. focus moves into the dialog on open [10.11ms]
+(pass) Radix Dialog under bun test + happy-dom > 3. Tab wraps last to first and Shift+Tab wraps first to last [21.32ms]
+(pass) Radix Dialog under bun test + happy-dom > 4. Escape closes the dialog and focus returns to the trigger [14.79ms]
+(pass) Radix Dialog under bun test + happy-dom > 5. a pointer press outside the content closes a modal dialog [19.80ms]
+(pass) Radix Dialog under bun test + happy-dom > 6. while open, outside content is aria-hidden and the body is scroll-locked [14.18ms]
+
+extra-probes.test.tsx:
+(pass) remaining Radix primitives used by the library > Avatar shows its fallback while the image has not loaded [2.32ms]
+(pass) remaining Radix primitives used by the library > HoverCard opens on keyboard focus [9.29ms]
+(pass) remaining Radix primitives used by the library > Progress exposes its value [0.38ms]
+(pass) remaining Radix primitives used by the library > RadioGroup selects the next radio with ArrowDown [17.14ms]
+(pass) remaining Radix primitives used by the library > Separator exposes its orientation [0.27ms]
+(pass) remaining Radix primitives used by the library > Toggle toggles with Space [12.64ms]
+(pass) remaining Radix primitives used by the library > ToggleGroup moves with ArrowRight and selects with Space [15.34ms]
+
+probes.test.tsx:
+(pass) Radix primitives under bun test + happy-dom > DropdownMenu opens with Enter and ArrowDown moves between items [32.11ms]
+(pass) Radix primitives under bun test + happy-dom > Select opens and choosing an option updates the value [26.44ms]
+(pass) Radix primitives under bun test + happy-dom > Popover opens and closes on Escape [16.31ms]
+(pass) Radix primitives under bun test + happy-dom > Tooltip appears on keyboard focus [7.27ms]
+(pass) Radix primitives under bun test + happy-dom > Tabs switch with ArrowRight [12.31ms]
+(pass) Radix primitives under bun test + happy-dom > Checkbox toggles with Space [13.46ms]
+(pass) Radix primitives under bun test + happy-dom > Switch toggles with Space [12.88ms]
+(pass) Radix primitives under bun test + happy-dom > Slider moves with ArrowRight [10.36ms]
+(pass) Radix primitives under bun test + happy-dom > Accordion opens with Enter [11.21ms]
+(pass) Radix primitives under bun test + happy-dom > ScrollArea renders its viewport [1.60ms]
+
+ 23 pass
+ 0 fail
+ 92 expect() calls
+Ran 23 tests across 3 files. [399.00ms]
+
+$ bun test --rerun-each=20   (exit 0)
+(pass) Radix primitives under bun test + happy-dom > ScrollArea renders its viewport [1.12ms]
+
+ 460 pass
+ 0 fail
+ 1840 expect() calls
+Ran 460 tests across 3 files. [5.51s]
+
+$ bun test --randomize --seed=1   (exit 0)
+
+ --seed=1
+ 23 pass
+ 0 fail
+ 92 expect() calls
+Ran 23 tests across 3 files. [413.00ms]
+
+$ bun test --randomize --seed=2   (exit 0)
+
+ --seed=2
+ 23 pass
+ 0 fail
+ 92 expect() calls
+Ran 23 tests across 3 files. [402.00ms]
+
+$ bun test --randomize --seed=3   (exit 0)
+
+ --seed=3
+ 23 pass
+ 0 fail
+ 92 expect() calls
+Ran 23 tests across 3 files. [401.00ms]
+
+$ bun run matrix.ts matrix   (exit 0)
+baseline (no ablation, no polyfill): 23 pass, 0 fail
+ablate ResizeObserver: 21 pass, 2 fail
+    FAIL Slider moves with ArrowRight
+         ReferenceError: ResizeObserver is not defined
+    FAIL ScrollArea renders its viewport
+         ReferenceError: ResizeObserver is not defined
+ablate IntersectionObserver: 23 pass, 0 fail
+ablate PointerEvent: 23 pass, 0 fail
+ablate DOMRect: 23 pass, 0 fail
+ablate matchMedia: 23 pass, 0 fail
+ablate hasPointerCapture: 21 pass, 2 fail
+    FAIL Select opens and choosing an option updates the value
+         TypeError: target.hasPointerCapture is not a function. (In 'target.hasPointerCapture(event.pointerId)', 'target.hasPointerCapture' is undefined)
+    FAIL Popover opens and closes on Escape
+         TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Details"
+ablate setPointerCapture: 23 pass, 0 fail
+ablate releasePointerCapture: 23 pass, 0 fail
+ablate scrollIntoView: 22 pass, 1 fail
+    FAIL Select opens and choosing an option updates the value
+         TypeError: candidate?.scrollIntoView is not a function. (In 'candidate?.scrollIntoView({ block: "nearest" })', 'candidate?.scrollIntoView' is undefined)
+ablate ALL: 19 pass, 4 fail
+    FAIL Select opens and choosing an option updates the value
+         TypeError: target.hasPointerCapture is not a function. (In 'target.hasPointerCapture(event.pointerId)', 'target.hasPointerCapture' is undefined)
+    FAIL Popover opens and closes on Escape
+         TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Details"
+    FAIL Slider moves with ArrowRight
+         ReferenceError: ResizeObserver is not defined
+    FAIL ScrollArea renders its viewport
+         ReferenceError: ResizeObserver is not defined
+ablate ResizeObserver + polyfill ResizeObserver: 23 pass, 0 fail
+ablate hasPointerCapture + polyfill hasPointerCapture: 23 pass, 0 fail
+ablate scrollIntoView + polyfill scrollIntoView: 23 pass, 0 fail
+ablate ALL + polyfill ALL: 23 pass, 0 fail
+
+$ bun run matrix.ts sabotage   (exit 0)
+sabotage tabIndex: 21 pass, 2 fail
+    FAIL 2. focus moves into the dialog on open
+         error: expect(received).toBe(expected)
+    FAIL 3. Tab wraps last to first and Shift+Tab wraps first to last
+         error: expect(received).toBe(expected)
+sabotage pointerdown: 21 pass, 2 fail
+    FAIL 5. a pointer press outside the content closes a modal dialog
+         error: expect(received).toBeNull()
+    FAIL Select opens and choosing an option updates the value
+         error: expect(received).toBeNull()
+sabotage escape: 20 pass, 3 fail
+    FAIL 4. Escape closes the dialog and focus returns to the trigger
+         error: expect(received).toBeNull()
+    FAIL 6. while open, outside content is aria-hidden and the body is scroll-locked
+         error: expect(received).toBeNull()
+    FAIL Popover opens and closes on Escape
+         error: expect(received).toBeNull()
+
+$ bun run matrix.ts time 7   (exit 0)
+dialog + probes (16 tests): 7 runs, results 16p/0f 16p/0f 16p/0f 16p/0f 16p/0f 16p/0f 16p/0f
+  wall ms (spawn to exit): min 346 median 355 max 356
+  bun-reported ms: min 340 median 349 max 349
+all three files (23 tests): 7 runs, results 23p/0f 23p/0f 23p/0f 23p/0f 23p/0f 23p/0f 23p/0f
+  wall ms (spawn to exit): min 409 median 415 max 418
+  bun-reported ms: min 402 median 408 max 411
+
+$ bun test ./pitfalls/pointer-events.pitfall.tsx   (exit 0)
+bun test v1.4.3 (c6da4a4d3)
+body inline pointer-events: none
+Unable to perform pointer interaction as the element inherits `pointer-events: none`:
+
+BODY  <-- This element declared `pointer-events: none`
+ DIV
+  MAIN
+   BUTTON(label=Outside action)  <-- Asserted pointer events here
+
+pitfalls/pointer-events.pitfall.tsx:
+(pass) user.click on page content behind an open modal is refused [28.55ms]
+
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [123.00ms]
+
+$ bun test --config=./pitfalls/bunfig.static.toml ./pitfalls/preload-order.pitfall.tsx   (exit 1)
+bun test v1.4.3 (c6da4a4d3)
+
+pitfalls/preload-order.pitfall.tsx:
+49 | ? (0, _getQueriesForElement.getQueriesForElement)(document.body, queries, initialValue) : Object.keys(queries).reduce((helpers, key) => {
+50 |   // `key` is for all intents and purposes the type of keyof `helpers`, which itself is the type of `initialValue` plus incoming properties from `queries`
+51 |   // if `Object.keys(something)` returned Array<keyof typeof something> this explicit type assertion would not be necessary
+52 |   // see https://stackoverflow.com/questions/55012174/why-doesnt-object-keys-return-a-keyof-type-in-typescript
+53 |   helpers[key] = () => {
+54 |     throw new TypeError('For queries bound to document.body a global document has to be available... Learn more: https://testing-library.com/s/screen-global-error');
+                                                                                                                                                                        ^
+TypeError: For queries bound to document.body a global document has to be available... Learn more: https://testing-library.com/s/screen-global-error
+      at <anonymous> (<spike>/node_modules/@testing-library/dom/dist/screen.js:54:164)
+      at <anonymous> (<spike>/pitfalls/preload-order.pitfall.tsx:7:17)
+(fail) screen queries work after a single combined preload [3.90ms]
+
+ 0 pass
+ 1 fail
+Ran 1 test across 1 file. [74.00ms]
+
+$ bun test --config=./pitfalls/bunfig.dynamic.toml ./pitfalls/preload-order.pitfall.tsx   (exit 0)
+bun test v1.4.3 (c6da4a4d3)
+
+pitfalls/preload-order.pitfall.tsx:
+(pass) screen queries work after a single combined preload [5.89ms]
+
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [76.00ms]
+
+$ bun test ./pitfalls/radio-tap.pitfall.tsx   (exit 0)
+bun test v1.4.3 (c6da4a4d3)
+
+pitfalls/radio-tap.pitfall.tsx:
+(pass) a tapped ArrowDown moves RadioGroup focus but leaves the radio unchecked [27.92ms]
+
+ 1 pass
+ 0 fail
+ 2 expect() calls
+Ran 1 test across 1 file. [114.00ms]
+
+ADDITIONAL RUNS (earlier in the session; outputs pasted from those runs)
+
+$ bun test   (very first run; CLAUDECODE and AI_AGENT still set, so only the summary is printed)
+bun test v1.4.3 (c6da4a4d3)
+
+ 16 pass
+ 0 fail
+ 72 expect() calls
+Ran 16 tests across 2 files. [416.00ms]
+
+$ ABLATE=hasPointerCapture bun test --preload ./experiment.ts -t Popover   (exit 0)
+(pass) Radix primitives under bun test + happy-dom > Popover opens and closes on Escape [35.12ms]
+ 1 pass
+ 0 fail
+
+$ ABLATE=ResizeObserver bun test --preload ./experiment.ts   (first manual run, excerpt)
+ 13 |       const resizeObserver = new ResizeObserver((entries) => {
+ReferenceError: ResizeObserver is not defined
+      at <anonymous> (<spike>/node_modules/@radix-ui/react-use-size/dist/index.mjs:13:34)
+(fail) Radix primitives under bun test + happy-dom > Slider moves with ArrowRight [2.37ms]
+ReferenceError: ResizeObserver is not defined
+(fail) Radix primitives under bun test + happy-dom > ScrollArea renders its viewport [1.64ms]
+ 14 pass
+ 2 fail
+
+$ bun test extra-probes.test.tsx   (first run, when the RadioGroup test still used a tapped {ArrowDown}; only failure seen in the whole session)
+error: expect(received).toBe(expected)
+
+Expected: "true"
+Received: "false"
+
+[DOM dump omitted here. In it: radio "Free" aria-checked=true tabindex=-1; radio "Pro" aria-checked=false tabindex=0]
+      at runWithExpensiveErrorDiagnosticsDisabled (<spike>/node_modules/@testing-library/dom/dist/config.js:47:12)
+      at checkCallback (<spike>/node_modules/@testing-library/dom/dist/wait-for.js:124:36)
+      at <anonymous> (<spike>/node_modules/happy-dom/lib/window/BrowserWindow.js:2045:30)
+(fail) remaining Radix primitives used by the library > RadioGroup selects the next radio with ArrowDown [1022.80ms]
+
+ 6 pass
+ 1 fail
+ 36 expect() calls
+Ran 7 tests across 1 file. [1.89s]
+  The test was then changed to hold the key (PITFALL 3) and passes; the tap
+  behaviour is kept as pitfalls/radio-tap.pitfall.tsx.
