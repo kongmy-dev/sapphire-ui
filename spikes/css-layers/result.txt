@@ -1,0 +1,230 @@
+EXPERIMENT 1 - css-layers
+Question: do Tailwind utilities and an app's own unlayered CSS beat sp-* component classes, whichever of sapphire.css and Tailwind is imported first?
+
+ENVIRONMENT (all measured)
+  host           macOS arm64, Darwin 25.6.0
+  bun            1.4.3        (runs gen.ts, run.ts, probe.ts and the Playwright driver)
+  node           v24.21.0     (bunx launches vite under node: confirmed by printing process.versions from a vite config)
+  vite           8.3.4
+  tailwindcss    4.3.3
+  @tailwindcss/vite 4.3.3
+  lightningcss   1.33.0       (transitive dep of tailwind/vite, pinned for probe.ts)
+  @playwright/test 1.61.1     (same version bun.lock of the repo resolves)
+  engines        chromium 149.0.7827.55 | firefox 151.0 | webkit 26.5   (cached browsers reused, nothing downloaded)
+
+FILES
+  fixtures/sapphire.css                    layered stand-in, starts with "@layer theme, base, components, utilities;"
+  fixtures/sapphire-nolayer-order.css      same without that statement
+  fixtures/sapphire.min.css                output of: bun build fixtures/sapphire.css --minify
+  fixtures/sapphire-control-unlayered.css  NEGATIVE CONTROL: .sp-button not in any layer (expected to lose util/app checks)
+  gen.ts                                   writes cases/<file>-<order>/{index.html,app.css,main.js,sapphire.css}
+  run.ts                                   builds every case, starts vite dev + vite preview, drives 3 engines
+  Orders: A = @import tailwindcss then @import sapphire.css | B = reverse | C = JS imports sapphire.css then app.css
+          D = JS imports app.css then sapphire.css | S1/S2 (supplementary) = two prebuilt static <link> files, sapphire
+          first / tailwind first, no bundler combining them (tailwind file = production output of a Tailwind-only build).
+  Buttons: #plain .sp-button | #utility .sp-button p-8 bg-red-500 | #unlayered .sp-button .app-override | #utility-ref p-8 bg-red-500 (control element, not one of the three)
+  Checks:  sp   = #plain is 9px / rgb(0, 0, 128) and #unlayered padding is 9px (the component class beats Tailwind preflight)
+           util = #utility padding-top 32px and background equals #utility-ref's computed background
+           app  = #unlayered background is rgb(255, 0, 0)
+
+COMMANDS RUN (from spikes/css-layers)
+  bun add --exact --dev vite@8.3.4 tailwindcss@4.3.3 @tailwindcss/vite@4.3.3 @playwright/test@1.61.1
+  bun add --exact --dev lightningcss@1.33.0
+  bun build fixtures/sapphire.css --minify --outfile=fixtures/sapphire.min.css
+  bun gen.ts
+  bun run.ts          (runs "CASE=<case> bunx vite build" for 17 cases, "bunx vite --port 5199" (dev), "bunx vite preview --port 4199")
+  bun probe.ts fixtures/sapphire.css
+  grep -o -E '@layer [a-z, ]+[;{]' dist/<case>/assets/*.css
+  curl -s http://localhost:5198/layered-B/app.css?direct   (vite dev, Tailwind output before any minify)
+
+---- bun build fixtures/sapphire.css --minify --outfile=fixtures/sapphire.min.css, then the file ----
+Bundled 1 module in 2ms
+
+  sapphire.min.css  138 bytes  (asset)
+
+@layer theme,base,components,utilities;@layer components{.sp-button{color:#fff;background-color:navy;border-radius:6px;padding:9px 16px}}
+
+
+---- bun run.ts (full output) ----
+$ CASE=layered-A bunx vite build
+$ CASE=layered-B bunx vite build
+$ CASE=layered-C bunx vite build
+$ CASE=layered-D bunx vite build
+$ CASE=nolayer-A bunx vite build
+$ CASE=nolayer-B bunx vite build
+$ CASE=nolayer-C bunx vite build
+$ CASE=nolayer-D bunx vite build
+$ CASE=min-A bunx vite build
+$ CASE=min-B bunx vite build
+$ CASE=min-C bunx vite build
+$ CASE=min-D bunx vite build
+$ CASE=control-A bunx vite build
+$ CASE=control-B bunx vite build
+$ CASE=control-C bunx vite build
+$ CASE=control-D bunx vite build
+$ CASE=tailwind-only bunx vite build
+$ bunx vite --port 5199 --strictPort
+$ bunx vite preview --port 4199 --strictPort
+
+engines: chromium 149.0.7827.55 | firefox 151.0 | webkit 26.5
+
+MATRIX (file-order x mode x engine). A-D requested; S1,S2 supplementary: prebuilt static <link> files, build mode only; control-* is a negative control (unlayered .sp-button) and is expected to FAIL
+case        dev/chromium            dev/firefox             dev/webkit              build/chromium          build/firefox           build/webkit            
+layered-A   PASS                    PASS                    PASS                    PASS                    PASS                    PASS                    
+layered-B   PASS                    PASS                    PASS                    PASS                    PASS                    PASS                    
+layered-C   PASS                    PASS                    PASS                    PASS                    PASS                    PASS                    
+layered-D   PASS                    PASS                    PASS                    PASS                    PASS                    PASS                    
+nolayer-A   PASS                    PASS                    PASS                    PASS                    PASS                    PASS                    
+nolayer-B   FAIL:sp                 FAIL:sp                 FAIL:sp                 FAIL:sp                 FAIL:sp                 FAIL:sp                 
+nolayer-C   FAIL:sp                 FAIL:sp                 FAIL:sp                 FAIL:sp                 FAIL:sp                 FAIL:sp                 
+nolayer-D   PASS                    PASS                    PASS                    PASS                    PASS                    PASS                    
+min-A       PASS                    PASS                    PASS                    PASS                    PASS                    PASS                    
+min-B       PASS                    PASS                    PASS                    PASS                    PASS                    PASS                    
+min-C       PASS                    PASS                    PASS                    PASS                    PASS                    PASS                    
+min-D       PASS                    PASS                    PASS                    PASS                    PASS                    PASS                    
+control-A   FAIL:util               FAIL:util               FAIL:util               FAIL:util               FAIL:util               FAIL:util               
+control-B   FAIL:util               FAIL:util               FAIL:util               FAIL:util               FAIL:util               FAIL:util               
+control-C   FAIL:util               FAIL:util               FAIL:util               FAIL:util               FAIL:util               FAIL:util               
+control-D   FAIL:util+app           FAIL:util+app           FAIL:util+app           FAIL:util+app           FAIL:util+app           FAIL:util+app           
+layered-S1  n/a                     n/a                     n/a                     PASS                    PASS                    PASS                    
+layered-S2  n/a                     n/a                     n/a                     PASS                    PASS                    PASS                    
+nolayer-S1  n/a                     n/a                     n/a                     FAIL:sp                 FAIL:sp                 FAIL:sp                 
+nolayer-S2  n/a                     n/a                     n/a                     PASS                    PASS                    PASS                    
+min-S1      n/a                     n/a                     n/a                     PASS                    PASS                    PASS                    
+min-S2      n/a                     n/a                     n/a                     PASS                    PASS                    PASS                    
+control-S1  n/a                     n/a                     n/a                     FAIL:util               FAIL:util               FAIL:util               
+control-S2  n/a                     n/a                     n/a                     FAIL:util+app           FAIL:util+app           FAIL:util+app           
+
+EFFECTIVE LAYER ORDER (first appearance in the live CSSOM; engines joined by |)
+layered-A   dev    theme,base,components,utilities
+layered-B   dev    theme,base,components,utilities
+layered-C   dev    theme,base,components,utilities
+layered-D   dev    theme,base,components,utilities
+nolayer-A   dev    theme,base,components,utilities
+nolayer-B   dev    components,theme,base,utilities
+nolayer-C   dev    components,theme,base,utilities
+nolayer-D   dev    theme,base,components,utilities
+min-A       dev    theme,base,components,utilities
+min-B       dev    theme,base,components,utilities
+min-C       dev    theme,base,components,utilities
+min-D       dev    theme,base,components,utilities
+control-A   dev    theme,base,components,utilities
+control-B   dev    theme,base,components,utilities
+control-C   dev    theme,base,components,utilities
+control-D   dev    theme,base,components,utilities
+layered-A   build  theme,base,components,utilities
+layered-B   build  theme,base,components,utilities
+layered-C   build  theme,base,components,utilities
+layered-D   build  theme,base,components,utilities
+nolayer-A   build  theme,base,components,utilities
+nolayer-B   build  components,theme,base,utilities
+nolayer-C   build  components,theme,base,utilities
+nolayer-D   build  theme,base,components,utilities
+min-A       build  theme,base,components,utilities
+min-B       build  theme,base,components,utilities
+min-C       build  theme,base,components,utilities
+min-D       build  theme,base,components,utilities
+control-A   build  theme,base,components,utilities
+control-B   build  theme,base,components,utilities
+control-C   build  theme,base,components,utilities
+control-D   build  theme,base,components,utilities
+layered-S1  build  theme,base,components,utilities
+layered-S2  build  theme,base,components,utilities
+nolayer-S1  build  components,theme,base,utilities
+nolayer-S2  build  theme,base,components,utilities
+min-S1      build  theme,base,components,utilities
+min-S2      build  theme,base,components,utilities
+control-S1  build  theme,base,components,utilities
+control-S2  build  theme,base,components,utilities
+
+MEASURED VALUES FOR FAILING OR ERRORED CELLS
+nolayer-B|dev|chromium FAIL:sp plain=0px/rgba(0, 0, 0, 0) utility=32px/oklch(0.637 0.237 25.331) unlayered=0px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+nolayer-C|dev|chromium FAIL:sp plain=0px/rgba(0, 0, 0, 0) utility=32px/oklch(0.637 0.237 25.331) unlayered=0px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-A|dev|chromium FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-B|dev|chromium FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-C|dev|chromium FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-D|dev|chromium FAIL:util+app plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(0, 0, 128) ref=32px/oklch(0.637 0.237 25.331)
+nolayer-B|build|chromium FAIL:sp plain=0px/rgba(0, 0, 0, 0) utility=32px/oklch(0.637 0.237 25.331) unlayered=0px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+nolayer-C|build|chromium FAIL:sp plain=0px/rgba(0, 0, 0, 0) utility=32px/oklch(0.637 0.237 25.331) unlayered=0px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-A|build|chromium FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-B|build|chromium FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-C|build|chromium FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-D|build|chromium FAIL:util+app plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(0, 0, 128) ref=32px/oklch(0.637 0.237 25.331)
+nolayer-S1|build|chromium FAIL:sp plain=0px/rgba(0, 0, 0, 0) utility=32px/oklch(0.637 0.237 25.331) unlayered=0px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-S1|build|chromium FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-S2|build|chromium FAIL:util+app plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(0, 0, 128) ref=32px/oklch(0.637 0.237 25.331)
+nolayer-B|dev|firefox FAIL:sp plain=0px/rgba(0, 0, 0, 0) utility=32px/oklch(0.637 0.237 25.331) unlayered=0px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+nolayer-C|dev|firefox FAIL:sp plain=0px/rgba(0, 0, 0, 0) utility=32px/oklch(0.637 0.237 25.331) unlayered=0px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-A|dev|firefox FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-B|dev|firefox FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-C|dev|firefox FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-D|dev|firefox FAIL:util+app plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(0, 0, 128) ref=32px/oklch(0.637 0.237 25.331)
+nolayer-B|build|firefox FAIL:sp plain=0px/rgba(0, 0, 0, 0) utility=32px/oklch(0.637 0.237 25.331) unlayered=0px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+nolayer-C|build|firefox FAIL:sp plain=0px/rgba(0, 0, 0, 0) utility=32px/oklch(0.637 0.237 25.331) unlayered=0px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-A|build|firefox FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-B|build|firefox FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-C|build|firefox FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-D|build|firefox FAIL:util+app plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(0, 0, 128) ref=32px/oklch(0.637 0.237 25.331)
+nolayer-S1|build|firefox FAIL:sp plain=0px/rgba(0, 0, 0, 0) utility=32px/oklch(0.637 0.237 25.331) unlayered=0px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-S1|build|firefox FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+control-S2|build|firefox FAIL:util+app plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(0, 0, 128) ref=32px/oklch(0.637 0.237 25.331)
+nolayer-B|dev|webkit FAIL:sp plain=0px/rgba(0, 0, 0, 0) utility=32px/oklch(0.637 0.237 25.330999) unlayered=0px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.330999)
+nolayer-C|dev|webkit FAIL:sp plain=0px/rgba(0, 0, 0, 0) utility=32px/oklch(0.637 0.237 25.330999) unlayered=0px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.330999)
+control-A|dev|webkit FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.330999)
+control-B|dev|webkit FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.330999)
+control-C|dev|webkit FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.330999)
+control-D|dev|webkit FAIL:util+app plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(0, 0, 128) ref=32px/oklch(0.637 0.237 25.330999)
+nolayer-B|build|webkit FAIL:sp plain=0px/rgba(0, 0, 0, 0) utility=32px/oklch(0.637 0.237 25.330999) unlayered=0px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.330999)
+nolayer-C|build|webkit FAIL:sp plain=0px/rgba(0, 0, 0, 0) utility=32px/oklch(0.637 0.237 25.330999) unlayered=0px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.330999)
+control-A|build|webkit FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.330999)
+control-B|build|webkit FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.330999)
+control-C|build|webkit FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.330999)
+control-D|build|webkit FAIL:util+app plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(0, 0, 128) ref=32px/oklch(0.637 0.237 25.330999)
+nolayer-S1|build|webkit FAIL:sp plain=0px/rgba(0, 0, 0, 0) utility=32px/oklch(0.637 0.237 25.330999) unlayered=0px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.330999)
+control-S1|build|webkit FAIL:util plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.330999)
+control-S2|build|webkit FAIL:util+app plain=9px/rgb(0, 0, 128) utility=9px/rgb(0, 0, 128) unlayered=9px/rgb(0, 0, 128) ref=32px/oklch(0.637 0.237 25.330999)
+
+cells: 120, pass: 75, fail: 45
+
+sample (layered-A dev chromium):  PASS plain=9px/rgb(0, 0, 128) utility=32px/oklch(0.637 0.237 25.331) unlayered=9px/rgb(255, 0, 0) ref=32px/oklch(0.637 0.237 25.331)
+
+---- how the production pipeline treats the layer statement (measured) ----
+$ grep -o -E '@layer [a-z, ]+[;{]' dist/layered-B/assets/*.css
+@layer theme{ @layer base{ @layer components{ @layer utilities{
+$ grep -o -E '@layer [a-z, ]+[;{]' dist/nolayer-B/assets/*.css
+@layer components{ @layer theme{ @layer base{ @layer utilities{
+$ grep -o -E '@layer [a-z, ]+[;{]' dist/tailwind-only/assets/*.css
+@layer theme{ @layer base{ @layer components; @layer utilities{
+$ bun probe.ts fixtures/sapphire.css      (lightningcss 1.33.0 transform, chrome 111 target, as Vite/Tailwind use it)
+minify=false: @layer theme, base; @layer components { @layer utilities;
+minify=true: @layer theme,base; @layer components{ @layer utilities;
+$ curl -s "http://localhost:5198/layered-B/app.css?direct" | grep -n -E "^@layer"      (vite dev, Tailwind output, nothing minified)
+2:@layer theme, base, components, utilities;
+3:@layer components {
+11:@layer theme, base, components, utilities;
+12:@layer theme {
+25:@layer base {
+173:@layer utilities {
+
+NOTES
+Measured:
+  - The statement survives bun build --minify: "@layer theme,base,components,utilities;@layer components{.sp-button{...}}".
+    Bun also rewrote rgb(0, 0, 128) to navy and white to #fff; computed colour is identical (the min-* rows pass).
+  - vite build (Tailwind's Lightning CSS pass + Vite's Lightning CSS minify) removes "@layer a,b,c,d;" statements and bakes the order into
+    block order (layered-B above: sapphire's components block, which came first in the source, is moved after base). Lightning CSS keeps
+    the semantics for a lone file too (probe.ts output: statement split around the block). So the statement is consumed at build time;
+    what protects the cascade is that it is present in the source at the point Lightning CSS sees it.
+  - With sapphire.css (any of the layered/minified forms) in the 4 requested orders, both modes, 3 engines: 48/48 PASS.
+    #utility always shows 32px + utility colour, #unlayered always shows rgb(255, 0, 0), #plain shows 9px / rgb(0, 0, 128).
+  - The no-order file fails the sp check when sapphire comes before Tailwind (orders B, C and static S1) in dev and build, all 3 engines:
+    first-appearance layer order becomes components,theme,base,utilities, so Tailwind preflight (base) beats .sp-button regardless of
+    specificity: #plain padding-top 0px, background rgba(0, 0, 0, 0). The util and app checks still PASS in those cells (utilities is
+    declared last, unlayered CSS beats every layer). With Tailwind first (A, D, S2) the no-order file passes.
+  - Negative control (unlayered .sp-button) fails util in every order and app in D/S2: the harness can see both failures.
+  - E/F (two <link> tags inside a Vite index.html) were tried and dropped: vite build merges them into one CSS asset, so they did not test
+    separate files; S1/S2 (prebuilt Tailwind-only production CSS + sapphire file served as two static <link>s) replace them.
+Inferred:
+  - Mechanism for the no-order failure (layer order by first appearance) is inferred from the CSSOM layer-order column, not from the spec text.
+Unverified:
+  - Stand-in CSS only, not the real sapphire.css. Tailwind CLI output, Astro/Next pipelines, other Tailwind/Lightning CSS versions,
+    !important, @import layer() forms and Bun bundling the app side were not tested.

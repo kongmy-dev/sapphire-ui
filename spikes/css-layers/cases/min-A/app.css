@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "./sapphire.css";
+
+.app-override {
+  background-color: rgb(255, 0, 0);
+}

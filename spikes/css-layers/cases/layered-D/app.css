@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+.app-override {
+  background-color: rgb(255, 0, 0);
+}

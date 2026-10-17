@@ -1,0 +1,16 @@
+{
+  "name": "spike-css-layers",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "bun gen.ts",
+    "measure": "bun run.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1",
+    "@tailwindcss/vite": "4.3.3",
+    "lightningcss": "1.33.0",
+    "tailwindcss": "4.3.3",
+    "vite": "8.3.4"
+  }
+}
