@@ -1,0 +1,46 @@
+engines: chromium 149.0.7827.55 | firefox 151.0 | webkit 26.5
+pages: h1 = html[data-theme=dark], body and card unscoped | h2 = html light | h3 = html dark + card data-theme=light | h4 = html light + card data-theme=dark
+
+DATA-THEME ON <html> (computed background-color and color of body and the card)
+each cell = one letter per page in this order: h1 h2 h3 h4   (P = every probe matched, F = at least one probe differed)
+variant               emulated  chromium  firefox   webkit    engines agree
+tokens.src            light     PPPP      PPPP      PPPP      yes
+tokens.dflt-min       light     PPFF      PPFF      PPFF      yes
+tokens.node-min       light     PPPP      PPPP      PPPP      yes
+rescope.src           light     PPPP      PPPP      PPPP      yes
+rescope.dflt-min      light     PPPP      PPPP      PPPP      yes
+rescope.node-min      light     PPPP      PPPP      PPPP      yes
+direct.dflt-min       light     PPPP      PPPP      PPPP      yes
+scoped.dflt-min       light     PPPP      PPPP      PPPP      yes
+control.src           light     FPFF      FPFF      FPFF      yes
+control.dflt-min      light     FPFF      FPFF      FPFF      yes
+tokens.src            dark      PPPP      PPPP      PPPP      yes
+tokens.dflt-min       dark      PPFF      PPFF      PPFF      yes
+tokens.node-min       dark      PPPP      PPPP      PPPP      yes
+rescope.src           dark      PPPP      PPPP      PPPP      yes
+rescope.dflt-min      dark      PPPP      PPPP      PPPP      yes
+rescope.node-min      dark      PPPP      PPPP      PPPP      yes
+direct.dflt-min       dark      PPPP      PPPP      PPPP      yes
+scoped.dflt-min       dark      PPPP      PPPP      PPPP      yes
+control.src           dark      PFFF      PFFF      PFFF      yes
+control.dflt-min      dark      PFFF      PFFF      PFFF      yes
+
+PASS COUNT PER VARIANT (cells = pages x emulations x engines)
+tokens.src            24/24
+tokens.dflt-min       12/24
+tokens.node-min       24/24
+rescope.src           24/24
+rescope.dflt-min      24/24
+rescope.node-min      24/24
+direct.dflt-min       24/24
+scoped.dflt-min       24/24
+control.src           6/24
+control.dflt-min      6/24
+
+MEASURED VALUES FOR FAILING CELLS (per variant and emulation: first failing page, first failing engine; all its bad probes)
+tokens.dflt-min emulated=light h3 [chromium,firefox,webkit] #c1 bg=rgb(20, 33, 61) want rgb(248, 246, 241) (light) ; #c1 fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.src emulated=light h1 [chromium,firefox,webkit] body bg=rgb(255, 255, 255) want rgb(11, 21, 48) (dark) ; body fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark) ; #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.dflt-min emulated=light h1 [chromium,firefox,webkit] body bg=rgb(255, 255, 255) want rgb(11, 21, 48) (dark) ; body fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark) ; #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+tokens.dflt-min emulated=dark h3 [chromium,firefox,webkit] #c1 bg=rgb(20, 33, 61) want rgb(248, 246, 241) (light) ; #c1 fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.src emulated=dark h2 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light) ; #c1 bg=rgb(20, 33, 61) want rgb(248, 246, 241) (light) ; #c1 fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.dflt-min emulated=dark h2 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light) ; #c1 bg=rgb(20, 33, 61) want rgb(248, 246, 241) (light) ; #c1 fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)

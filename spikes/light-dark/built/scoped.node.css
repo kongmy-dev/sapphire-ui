@@ -1,0 +1,39 @@
+/* tokens.scoped.css */
+:root {
+  color-scheme: light dark;
+  --background: #fff;
+  --foreground: #0b1530;
+  --card: #f8f6f1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0b1530;
+    --foreground: #f5f1e8;
+    --card: #14213d;
+  }
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #fff;
+  --foreground: #0b1530;
+  --card: #f8f6f1;
+}
+
+[data-theme="dark"], .dark {
+  color-scheme: dark;
+  --background: #0b1530;
+  --foreground: #f5f1e8;
+  --card: #14213d;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.card {
+  background-color: var(--card);
+  color: var(--foreground);
+}

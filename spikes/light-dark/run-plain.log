@@ -1,0 +1,243 @@
+engines: chromium 149.0.7827.55 | firefox 151.0 | webkit 26.5
+
+PLAIN PAGES MATRIX (computed background-color and color of body and each card)
+each cell = one letter per page in this order: p1 p2 p3 p4 p5a p5b p5c   (P = every probe matched, F = at least one probe differed)
+variant               emulated  chromium  firefox   webkit    engines agree
+tokens.src            light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.dflt           light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+tokens.dflt-min       light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+tokens.browser-min    light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+tokens.bun-min        light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.node-min       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.bun            light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.node           light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.src           light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.dflt          light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.dflt-min      light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.browser-min   light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.bun-min       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.node-min      light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.bun           light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.node          light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.src            light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.dflt           light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.dflt-min       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.browser-min    light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.bun-min        light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.node-min       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.bun            light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.node           light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.src            light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.dflt           light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.dflt-min       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.browser-min    light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.bun-min        light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.node-min       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.bun            light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.node           light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+control.src           light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+control.dflt          light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+control.dflt-min      light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+control.browser-min   light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+control.bun-min       light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+control.node-min      light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+control.bun           light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+control.node          light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+tokens.src            dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.dflt           dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+tokens.dflt-min       dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+tokens.browser-min    dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+tokens.bun-min        dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.node-min       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.bun            dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.node           dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.src           dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.dflt          dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.dflt-min      dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.browser-min   dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.bun-min       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.node-min      dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.bun           dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.node          dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.src            dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.dflt           dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.dflt-min       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.browser-min    dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.bun-min        dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.node-min       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.bun            dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.node           dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.src            dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.dflt           dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.dflt-min       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.browser-min    dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.bun-min        dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.node-min       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.bun            dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.node           dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+control.src           dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+control.dflt          dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+control.dflt-min      dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+control.browser-min   dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+control.bun-min       dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+control.node-min      dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+control.bun           dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+control.node          dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+
+PASS COUNT PER VARIANT (cells = pages x emulations x engines)
+tokens.src            42/42
+tokens.dflt           9/42
+tokens.dflt-min       9/42
+tokens.browser-min    9/42
+tokens.bun-min        42/42
+tokens.node-min       42/42
+tokens.bun            42/42
+tokens.node           42/42
+rescope.src           42/42
+rescope.dflt          42/42
+rescope.dflt-min      42/42
+rescope.browser-min   42/42
+rescope.bun-min       42/42
+rescope.node-min      42/42
+rescope.bun           42/42
+rescope.node          42/42
+direct.src            42/42
+direct.dflt           42/42
+direct.dflt-min       42/42
+direct.browser-min    42/42
+direct.bun-min        42/42
+direct.node-min       42/42
+direct.bun            42/42
+direct.node           42/42
+scoped.src            42/42
+scoped.dflt           42/42
+scoped.dflt-min       42/42
+scoped.browser-min    42/42
+scoped.bun-min        42/42
+scoped.node-min       42/42
+scoped.bun            42/42
+scoped.node           42/42
+control.src           9/42
+control.dflt          9/42
+control.dflt-min      9/42
+control.browser-min   9/42
+control.bun-min       9/42
+control.node-min      9/42
+control.bun           9/42
+control.node          9/42
+
+MEASURED VALUES FOR FAILING CELLS (per variant and emulation: first failing page, first failing engine; all its bad probes)
+tokens.dflt emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+tokens.dflt-min emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+tokens.browser-min emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.src emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.dflt emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.dflt-min emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.browser-min emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.bun-min emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.node-min emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.bun emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.node emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+tokens.dflt emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+tokens.dflt-min emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+tokens.browser-min emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.src emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.dflt emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.dflt-min emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.browser-min emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.bun-min emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.node-min emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.bun emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.node emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+
+EVERY PROBE, chromium (computed background-color / color; want = scheme the element should have)
+tokens.dflt-min emulated=light p1: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want dark)
+tokens.dflt-min emulated=light p2: body rgb(255, 255, 255) / rgb(11, 21, 48) (want dark) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+tokens.dflt-min emulated=light p3: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want dark) | #c2 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+tokens.dflt-min emulated=light p4: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+tokens.dflt-min emulated=light p5a: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want dark)
+tokens.dflt-min emulated=light p5b: body rgb(255, 255, 255) / rgb(11, 21, 48) (want dark) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+tokens.dflt-min emulated=light p5c: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want dark)
+tokens.dflt-min emulated=dark p1: body rgb(11, 21, 48) / rgb(245, 241, 232) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+tokens.dflt-min emulated=dark p2: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want light)
+tokens.dflt-min emulated=dark p3: body rgb(11, 21, 48) / rgb(245, 241, 232) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark) | #c2 rgb(20, 33, 61) / rgb(245, 241, 232) (want light)
+tokens.dflt-min emulated=dark p4: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+tokens.dflt-min emulated=dark p5a: body rgb(11, 21, 48) / rgb(245, 241, 232) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+tokens.dflt-min emulated=dark p5b: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want light)
+tokens.dflt-min emulated=dark p5c: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+rescope.dflt-min emulated=light p1: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+rescope.dflt-min emulated=light p2: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+rescope.dflt-min emulated=light p3: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark) | #c2 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+rescope.dflt-min emulated=light p4: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+rescope.dflt-min emulated=light p5a: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+rescope.dflt-min emulated=light p5b: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+rescope.dflt-min emulated=light p5c: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+rescope.dflt-min emulated=dark p1: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+rescope.dflt-min emulated=dark p2: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+rescope.dflt-min emulated=dark p3: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark) | #c2 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+rescope.dflt-min emulated=dark p4: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+rescope.dflt-min emulated=dark p5a: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+rescope.dflt-min emulated=dark p5b: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+rescope.dflt-min emulated=dark p5c: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+
+NON-COLOUR TOKENS (light-dark() takes <color> only; values below are computed styles. #pl = data-theme light, #pd = data-theme dark, #ps = no data-theme)
+noncolor.src emulated=light #pl engines-agree=NO
+  chromium: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+  webkit: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.src emulated=light #pd engines-agree=NO
+  chromium: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+  webkit: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.src emulated=light #ps engines-agree=NO
+  chromium: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+  webkit: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.dflt-min emulated=light #pl engines-agree=yes
+  all: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=4px | paddingTop=4px | fontWeight=400 | boxShadow=rgba(0, 0, 0, 0.2) 0px 1px 2px 0px | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.dflt-min emulated=light #pd engines-agree=yes
+  all: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=4px | paddingTop=4px | fontWeight=400 | boxShadow=rgba(0, 0, 0, 0.2) 0px 1px 2px 0px | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.dflt-min emulated=light #ps engines-agree=yes
+  all: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=4px | paddingTop=4px | fontWeight=400 | boxShadow=rgba(0, 0, 0, 0.2) 0px 1px 2px 0px | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.node-min emulated=light #pl engines-agree=NO
+  chromium: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+  webkit: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.node-min emulated=light #pd engines-agree=NO
+  chromium: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+  webkit: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.node-min emulated=light #ps engines-agree=NO
+  chromium: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+  webkit: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.src emulated=dark #pl engines-agree=NO
+  chromium: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+  webkit: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.src emulated=dark #pd engines-agree=NO
+  chromium: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+  webkit: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.src emulated=dark #ps engines-agree=NO
+  chromium: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+  webkit: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.dflt-min emulated=dark #pl engines-agree=yes
+  all: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=12px | paddingTop=16px | fontWeight=700 | boxShadow=rgb(0, 0, 0) 0px 1px 2px 0px | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.dflt-min emulated=dark #pd engines-agree=yes
+  all: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=12px | paddingTop=16px | fontWeight=700 | boxShadow=rgb(0, 0, 0) 0px 1px 2px 0px | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.dflt-min emulated=dark #ps engines-agree=yes
+  all: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=12px | paddingTop=16px | fontWeight=700 | boxShadow=rgb(0, 0, 0) 0px 1px 2px 0px | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.node-min emulated=dark #pl engines-agree=NO
+  chromium: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+  webkit: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.node-min emulated=dark #pd engines-agree=NO
+  chromium: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+  webkit: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.node-min emulated=dark #ps engines-agree=NO
+  chromium: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+  webkit: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))

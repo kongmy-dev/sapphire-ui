@@ -1,0 +1,659 @@
+EXPERIMENT 2 - light-dark
+Question: does CSS light-dark() survive bun build (default/browser target, --minify, and --target=bun|node), and does it still flip inside a nested [data-theme] / .dark scope (page in light mode, card scoped dark, and the reverse) in Chromium, Firefox and WebKit? Does a Tailwind 4 "@theme inline" mapping onto the variables keep the flip?
+
+ENVIRONMENT (all measured)
+  host           Darwin 27.0.0 arm64
+  bun            1.4.3        (runs build.ts, gen.ts, run-*.ts, probe-var.ts, dev-check.ts and the Playwright driver)
+  node           v24.21.0       (installed; which runtime executes vite under bunx was not re-checked here)
+  vite           8.3.4
+  tailwindcss    4.3.3
+  @tailwindcss/vite 4.3.3
+  lightningcss   1.33.0       (transitive dep of vite/tailwind; read from node_modules)
+  @playwright/test 1.61.1
+  engines: chromium 149.0.7827.55 | firefox 151.0 | webkit 26.5       (cached browsers reused, nothing downloaded; colour scheme emulated with Playwright colorScheme, not a real OS setting)
+
+FILES
+  tokens.css           plan form: tokens as custom properties holding light-dark() on :root; color-scheme: light dark on :root, light on [data-theme=light], dark on [data-theme=dark] and .dark
+  tokens.rescope.css   same tokens, but declared on ":root, [data-theme=light], [data-theme=dark], .dark" (one declaration block, every scope selector)
+  tokens.direct.css    no custom properties: light-dark() written inside body{} and .card{} declarations
+  tokens.scoped.css    comparison: no light-dark(); plain variables redeclared per scope with a prefers-color-scheme media block
+  tokens.control.css   NEGATIVE CONTROL: tokens.css without the [data-theme]/.dark color-scheme rules (scopes cannot force a scheme; expected to FAIL on every nested/forced page)
+  noncolor.css         light-dark() with lengths, a number, a shadow and an image as arguments
+  variants.ts          token files x build forms (src | dflt | dflt-min | browser-min | bun-min | node-min | bun | node)
+  build.ts             writes built/<token>.<form>.css with "bun build <file> <flags> --outfile=built/..." (output in build.log)
+  gen.ts               writes pages/<variant>/<page>.html plus tw/ pages; pages.ts defines the 7 pages and the expected colours
+  run-plain.ts         plain-CSS matrix, 3 engines x 2 emulations x 7 pages x 40 variants, plus screenshots and non-colour probe (run-plain.log)
+  run-html.ts          data-theme on the <html> element (run-html.log)
+  probe-var.ts         computed value of --card per element (probe-var.log)
+  run-tw.ts            Tailwind app: 9 vite builds + vite preview (run-tw.log); tw-variants.ts holds the variants and the app.css text
+  dev-check.ts         vite dev server (dev-check.log)
+  built/               every bun build output (kept: evidence)
+  shots/               <variant>-<page>-<emulation>-<engine>.png, 90 files (kept: evidence)
+  pages: p1 light body / dark card | p2 dark body / light card | p3 light > dark > light | p4 no data-theme (follows the emulated scheme) | p5a light body / .dark card | p5b .dark body / light card | p5c no theme / .dark card
+  probes: computed background-color of body and every card, computed color of body and every card (page.evaluate(getComputedStyle)); expected values are the scheme each element should have
+
+COMMANDS RUN (from spikes/light-dark; node_modules came from the previous run, exact pins in package.json and bun.lock)
+  bun build.ts > build.log
+  bun gen.ts
+  bun run-plain.ts > run-plain.log
+  bun run-html.ts > run-html.log
+  bun probe-var.ts > probe-var.log
+  bun run-tw.ts > run-tw.log          (runs "bunx vite build" 9 times, then "bunx vite preview --port 4299")
+  bun dev-check.ts > dev-check.log    (runs "bunx vite --port 4298")
+  bun build --help | grep -n -i -E "browserslist|css-target|targets|--env|--conditions|--supports|chrome|safari"
+  diff <(sed 's/}/}\n/g' built/tokens.dflt-min.css) <(sed 's/}/}\n/g' built/tokens.node-min.css)
+
+---- bun build outputs: command, bytes, count of light-dark( and --buncss in the output (build.log, full) ----
+bun 1.4.3
+variant              command                                                            bytes  light-dark(  --buncss
+tokens.src           (source, no build) tokens.css                                        422            3         0
+tokens.dflt          bun build tokens.css  --outfile=built/tokens.dflt.css                763            0        14
+tokens.dflt-min      bun build tokens.css --minify --outfile=built/tokens.dflt-min.css    624            0        14
+tokens.browser-min   bun build tokens.css --target=browser --minify --outfile=built/tokens.browser-min.css  624            0        14
+tokens.bun-min       bun build tokens.css --target=bun --minify --outfile=built/tokens.bun-min.css  348            3         0
+tokens.node-min      bun build tokens.css --target=node --minify --outfile=built/tokens.node-min.css  348            3         0
+tokens.bun           bun build tokens.css --target=bun --outfile=built/tokens.bun.css     436            3         0
+tokens.node          bun build tokens.css --target=node --outfile=built/tokens.node.css   436            3         0
+rescope.src          (source, no build) tokens.rescope.css                                483            3         0
+rescope.dflt         bun build tokens.rescope.css  --outfile=built/rescope.dflt.css       832            0        14
+rescope.dflt-min     bun build tokens.rescope.css --minify --outfile=built/rescope.dflt-min.css  673            0        14
+rescope.browser-min  bun build tokens.rescope.css --target=browser --minify --outfile=built/rescope.browser-min.css  673            0        14
+rescope.bun-min      bun build tokens.rescope.css --target=bun --minify --outfile=built/rescope.bun-min.css  397            3         0
+rescope.node-min     bun build tokens.rescope.css --target=node --minify --outfile=built/rescope.node-min.css  397            3         0
+rescope.bun          bun build tokens.rescope.css --target=bun --outfile=built/rescope.bun.css  505            3         0
+rescope.node         bun build tokens.rescope.css --target=node --outfile=built/rescope.node.css  505            3         0
+direct.src           (source, no build) tokens.direct.css                                 340            4         0
+direct.dflt          bun build tokens.direct.css  --outfile=built/direct.dflt.css         716            0        16
+direct.dflt-min      bun build tokens.direct.css --minify --outfile=built/direct.dflt-min.css  579            0        16
+direct.browser-min   bun build tokens.direct.css --target=browser --minify --outfile=built/direct.browser-min.css  579            0        16
+direct.bun-min       bun build tokens.direct.css --target=bun --minify --outfile=built/direct.bun-min.css  277            4         0
+direct.node-min      bun build tokens.direct.css --target=node --minify --outfile=built/direct.node-min.css  277            4         0
+direct.bun           bun build tokens.direct.css --target=bun --outfile=built/direct.bun.css  361            4         0
+direct.node          bun build tokens.direct.css --target=node --outfile=built/direct.node.css  361            4         0
+scoped.src           (source, no build) tokens.scoped.css                                 627            0         0
+scoped.dflt          bun build tokens.scoped.css  --outfile=built/scoped.dflt.css         833            0         8
+scoped.dflt-min      bun build tokens.scoped.css --minify --outfile=built/scoped.dflt-min.css  654            0         8
+scoped.browser-min   bun build tokens.scoped.css --target=browser --minify --outfile=built/scoped.browser-min.css  654            0         8
+scoped.bun-min       bun build tokens.scoped.css --target=bun --minify --outfile=built/scoped.bun-min.css  498            0         0
+scoped.node-min      bun build tokens.scoped.css --target=node --minify --outfile=built/scoped.node-min.css  498            0         0
+scoped.bun           bun build tokens.scoped.css --target=bun --outfile=built/scoped.bun.css  645            0         0
+scoped.node          bun build tokens.scoped.css --target=node --outfile=built/scoped.node.css  645            0         0
+control.src          (source, no build) tokens.control.css                                319            3         0
+control.dflt         bun build tokens.control.css  --outfile=built/control.dflt.css       576            0        10
+control.dflt-min     bun build tokens.control.css --minify --outfile=built/control.dflt-min.css  466            0        10
+control.browser-min  bun build tokens.control.css --target=browser --minify --outfile=built/control.browser-min.css  466            0        10
+control.bun-min      bun build tokens.control.css --target=bun --minify --outfile=built/control.bun-min.css  268            3         0
+control.node-min     bun build tokens.control.css --target=node --minify --outfile=built/control.node-min.css  268            3         0
+control.bun          bun build tokens.control.css --target=bun --outfile=built/control.bun.css  341            3         0
+control.node         bun build tokens.control.css --target=node --outfile=built/control.node.css  341            3         0
+noncolor.src         (source, no build) noncolor.css                                      618            6         0
+noncolor.dflt        bun build noncolor.css  --outfile=built/noncolor.dflt.css           1030            0        20
+noncolor.dflt-min    bun build noncolor.css --minify --outfile=built/noncolor.dflt-min.css  864            0        20
+noncolor.browser-min bun build noncolor.css --target=browser --minify --outfile=built/noncolor.browser-min.css  864            0        20
+noncolor.bun-min     bun build noncolor.css --target=bun --minify --outfile=built/noncolor.bun-min.css  510            6         0
+noncolor.node-min    bun build noncolor.css --target=node --minify --outfile=built/noncolor.node-min.css  510            6         0
+noncolor.bun         bun build noncolor.css --target=bun --outfile=built/noncolor.bun.css  619            6         0
+noncolor.node        bun build noncolor.css --target=node --outfile=built/noncolor.node.css  619            6         0
+
+BYTE-IDENTITY CHECKS (bun build output compared on stdout, no --outfile)
+tokens.css           [(none)] vs [--target=browser] identical=true
+tokens.css           [--minify] vs [--target=browser --minify] identical=true
+tokens.css           [--target=bun] vs [--target=node] identical=true
+tokens.css           [--target=bun --minify] vs [--target=node --minify] identical=true
+tokens.rescope.css   [(none)] vs [--target=browser] identical=true
+tokens.rescope.css   [--minify] vs [--target=browser --minify] identical=true
+tokens.rescope.css   [--target=bun] vs [--target=node] identical=true
+tokens.rescope.css   [--target=bun --minify] vs [--target=node --minify] identical=true
+tokens.direct.css    [(none)] vs [--target=browser] identical=true
+tokens.direct.css    [--minify] vs [--target=browser --minify] identical=true
+tokens.direct.css    [--target=bun] vs [--target=node] identical=true
+tokens.direct.css    [--target=bun --minify] vs [--target=node --minify] identical=true
+tokens.scoped.css    [(none)] vs [--target=browser] identical=true
+tokens.scoped.css    [--minify] vs [--target=browser --minify] identical=true
+tokens.scoped.css    [--target=bun] vs [--target=node] identical=true
+tokens.scoped.css    [--target=bun --minify] vs [--target=node --minify] identical=true
+tokens.control.css   [(none)] vs [--target=browser] identical=true
+tokens.control.css   [--minify] vs [--target=browser --minify] identical=true
+tokens.control.css   [--target=bun] vs [--target=node] identical=true
+tokens.control.css   [--target=bun --minify] vs [--target=node --minify] identical=true
+noncolor.css         [(none)] vs [--target=browser] identical=true
+noncolor.css         [--minify] vs [--target=browser --minify] identical=true
+noncolor.css         [--target=bun] vs [--target=node] identical=true
+noncolor.css         [--target=bun --minify] vs [--target=node --minify] identical=true
+
+---- built/tokens.dflt-min.css (bun build tokens.css --minify, 624 B) ----
+:root{--buncss-light:initial;--buncss-dark: ;color-scheme:light dark;--background:var(--buncss-light,#fff)var(--buncss-dark,#0b1530);--foreground:var(--buncss-light,#0b1530)var(--buncss-dark,#f5f1e8);--card:var(--buncss-light,#f8f6f1)var(--buncss-dark,#14213d)}@media (prefers-color-scheme:dark){:root{--buncss-light: ;--buncss-dark:initial}}[data-theme=light]{--buncss-light:initial;--buncss-dark: ;color-scheme:light}[data-theme=dark],.dark{--buncss-light: ;--buncss-dark:initial;color-scheme:dark}body{background-color:var(--background);color:var(--foreground)}.card{background-color:var(--card);color:var(--foreground)}
+
+
+---- built/tokens.node-min.css (bun build tokens.css --target=node --minify, 348 B; --target=bun is byte-identical) ----
+:root{color-scheme:light dark;--background:light-dark(#fff,#0b1530);--foreground:light-dark(#0b1530,#f5f1e8);--card:light-dark(#f8f6f1,#14213d)}[data-theme=light]{color-scheme:light}[data-theme=dark],.dark{color-scheme:dark}body{background-color:var(--background);color:var(--foreground)}.card{background-color:var(--card);color:var(--foreground)}
+
+
+---- diff of the two, one rule per line (< = default/browser target only, > = node/bun target only) ----
+1,5c1,3
+< :root{--buncss-light:initial;--buncss-dark: ;color-scheme:light dark;--background:var(--buncss-light,#fff)var(--buncss-dark,#0b1530);--foreground:var(--buncss-light,#0b1530)var(--buncss-dark,#f5f1e8);--card:var(--buncss-light,#f8f6f1)var(--buncss-dark,#14213d)}
+< @media (prefers-color-scheme:dark){:root{--buncss-light: ;--buncss-dark:initial}
+< }
+< [data-theme=light]{--buncss-light:initial;--buncss-dark: ;color-scheme:light}
+< [data-theme=dark],.dark{--buncss-light: ;--buncss-dark:initial;color-scheme:dark}
+---
+> :root{color-scheme:light dark;--background:light-dark(#fff,#0b1530);--foreground:light-dark(#0b1530,#f5f1e8);--card:light-dark(#f8f6f1,#14213d)}
+> [data-theme=light]{color-scheme:light}
+> [data-theme=dark],.dark{color-scheme:dark}
+
+---- computed --card on html, body and the dark card #c1 (probe-var.log, p1, light emulated; chromium shown, firefox and webkit lines are identical in the file) ----
+chromium tokens.src p1 emulated=light
+  html: --card=[light-dark(#f8f6f1, #14213d)] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[light-dark(#f8f6f1, #14213d)] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[light-dark(#f8f6f1, #14213d)] color-scheme=[dark] background-color=[rgb(20, 33, 61)]
+chromium tokens.dflt-min p1 emulated=light
+  html: --card=[#f8f6f1] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[#f8f6f1] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[#f8f6f1] color-scheme=[dark] background-color=[rgb(248, 246, 241)]
+chromium tokens.node-min p1 emulated=light
+  html: --card=[light-dark(#f8f6f1,#14213d)] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[light-dark(#f8f6f1,#14213d)] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[light-dark(#f8f6f1,#14213d)] color-scheme=[dark] background-color=[rgb(20, 33, 61)]
+chromium direct.dflt-min p1 emulated=light
+  html: --card=[] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[] color-scheme=[dark] background-color=[rgb(20, 33, 61)]
+
+---- PLAIN PAGES MATRIX (run-plain.log) ----
+PLAIN PAGES MATRIX (computed background-color and color of body and each card)
+each cell = one letter per page in this order: p1 p2 p3 p4 p5a p5b p5c   (P = every probe matched, F = at least one probe differed)
+variant               emulated  chromium  firefox   webkit    engines agree
+tokens.src            light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.dflt           light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+tokens.dflt-min       light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+tokens.browser-min    light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+tokens.bun-min        light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.node-min       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.bun            light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.node           light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.src           light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.dflt          light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.dflt-min      light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.browser-min   light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.bun-min       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.node-min      light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.bun           light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.node          light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.src            light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.dflt           light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.dflt-min       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.browser-min    light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.bun-min        light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.node-min       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.bun            light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.node           light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.src            light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.dflt           light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.dflt-min       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.browser-min    light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.bun-min        light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.node-min       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.bun            light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.node           light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+control.src           light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+control.dflt          light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+control.dflt-min      light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+control.browser-min   light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+control.bun-min       light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+control.node-min      light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+control.bun           light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+control.node          light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+tokens.src            dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.dflt           dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+tokens.dflt-min       dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+tokens.browser-min    dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+tokens.bun-min        dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.node-min       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.bun            dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+tokens.node           dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.src           dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.dflt          dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.dflt-min      dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.browser-min   dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.bun-min       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.node-min      dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.bun           dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope.node          dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.src            dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.dflt           dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.dflt-min       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.browser-min    dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.bun-min        dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.node-min       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.bun            dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+direct.node           dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.src            dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.dflt           dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.dflt-min       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.browser-min    dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.bun-min        dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.node-min       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.bun            dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped.node           dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+control.src           dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+control.dflt          dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+control.dflt-min      dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+control.browser-min   dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+control.bun-min       dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+control.node-min      dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+control.bun           dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+control.node          dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+
+
+---- PASS COUNT PER VARIANT (cells = 7 pages x 2 emulations x 3 engines = 42) ----
+tokens.src            42/42
+tokens.dflt           9/42
+tokens.dflt-min       9/42
+tokens.browser-min    9/42
+tokens.bun-min        42/42
+tokens.node-min       42/42
+tokens.bun            42/42
+tokens.node           42/42
+rescope.src           42/42
+rescope.dflt          42/42
+rescope.dflt-min      42/42
+rescope.browser-min   42/42
+rescope.bun-min       42/42
+rescope.node-min      42/42
+rescope.bun           42/42
+rescope.node          42/42
+direct.src            42/42
+direct.dflt           42/42
+direct.dflt-min       42/42
+direct.browser-min    42/42
+direct.bun-min        42/42
+direct.node-min       42/42
+direct.bun            42/42
+direct.node           42/42
+scoped.src            42/42
+scoped.dflt           42/42
+scoped.dflt-min       42/42
+scoped.browser-min    42/42
+scoped.bun-min        42/42
+scoped.node-min       42/42
+scoped.bun            42/42
+scoped.node           42/42
+control.src           9/42
+control.dflt          9/42
+control.dflt-min      9/42
+control.browser-min   9/42
+control.bun-min       9/42
+control.node-min      9/42
+control.bun           9/42
+control.node          9/42
+
+---- SUMMED BY TOKEN FILE (8 forms x 42 cells = 336 per file) ----
+control    72/336
+direct     336/336
+rescope    336/336
+scoped     336/336
+tokens     237/336
+
+---- DATA-THEME ON THE <html> ELEMENT (run-html.log) ----
+engines: chromium 149.0.7827.55 | firefox 151.0 | webkit 26.5
+pages: h1 = html[data-theme=dark], body and card unscoped | h2 = html light | h3 = html dark + card data-theme=light | h4 = html light + card data-theme=dark
+
+DATA-THEME ON <html> (computed background-color and color of body and the card)
+each cell = one letter per page in this order: h1 h2 h3 h4   (P = every probe matched, F = at least one probe differed)
+variant               emulated  chromium  firefox   webkit    engines agree
+tokens.src            light     PPPP      PPPP      PPPP      yes
+tokens.dflt-min       light     PPFF      PPFF      PPFF      yes
+tokens.node-min       light     PPPP      PPPP      PPPP      yes
+rescope.src           light     PPPP      PPPP      PPPP      yes
+rescope.dflt-min      light     PPPP      PPPP      PPPP      yes
+rescope.node-min      light     PPPP      PPPP      PPPP      yes
+direct.dflt-min       light     PPPP      PPPP      PPPP      yes
+scoped.dflt-min       light     PPPP      PPPP      PPPP      yes
+control.src           light     FPFF      FPFF      FPFF      yes
+control.dflt-min      light     FPFF      FPFF      FPFF      yes
+tokens.src            dark      PPPP      PPPP      PPPP      yes
+tokens.dflt-min       dark      PPFF      PPFF      PPFF      yes
+tokens.node-min       dark      PPPP      PPPP      PPPP      yes
+rescope.src           dark      PPPP      PPPP      PPPP      yes
+rescope.dflt-min      dark      PPPP      PPPP      PPPP      yes
+rescope.node-min      dark      PPPP      PPPP      PPPP      yes
+direct.dflt-min       dark      PPPP      PPPP      PPPP      yes
+scoped.dflt-min       dark      PPPP      PPPP      PPPP      yes
+control.src           dark      PFFF      PFFF      PFFF      yes
+control.dflt-min      dark      PFFF      PFFF      PFFF      yes
+
+PASS COUNT PER VARIANT (cells = pages x emulations x engines)
+tokens.src            24/24
+tokens.dflt-min       12/24
+tokens.node-min       24/24
+rescope.src           24/24
+rescope.dflt-min      24/24
+rescope.node-min      24/24
+direct.dflt-min       24/24
+scoped.dflt-min       24/24
+control.src           6/24
+control.dflt-min      6/24
+
+MEASURED VALUES FOR FAILING CELLS (per variant and emulation: first failing page, first failing engine; all its bad probes)
+tokens.dflt-min emulated=light h3 [chromium,firefox,webkit] #c1 bg=rgb(20, 33, 61) want rgb(248, 246, 241) (light) ; #c1 fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.src emulated=light h1 [chromium,firefox,webkit] body bg=rgb(255, 255, 255) want rgb(11, 21, 48) (dark) ; body fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark) ; #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.dflt-min emulated=light h1 [chromium,firefox,webkit] body bg=rgb(255, 255, 255) want rgb(11, 21, 48) (dark) ; body fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark) ; #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+tokens.dflt-min emulated=dark h3 [chromium,firefox,webkit] #c1 bg=rgb(20, 33, 61) want rgb(248, 246, 241) (light) ; #c1 fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.src emulated=dark h2 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light) ; #c1 bg=rgb(20, 33, 61) want rgb(248, 246, 241) (light) ; #c1 fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.dflt-min emulated=dark h2 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light) ; #c1 bg=rgb(20, 33, 61) want rgb(248, 246, 241) (light) ; #c1 fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+
+---- MEASURED VALUES FOR FAILING CELLS, plain pages (first failing page per variant and emulation; every failing engine listed in brackets) ----
+tokens.dflt emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+tokens.dflt-min emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+tokens.browser-min emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.src emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.dflt emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.dflt-min emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.browser-min emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.bun-min emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.node-min emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.bun emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+control.node emulated=light p1 [chromium,firefox,webkit] #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark) ; #c1 fg=rgb(11, 21, 48) want rgb(245, 241, 232) (dark)
+tokens.dflt emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+tokens.dflt-min emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+tokens.browser-min emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.src emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.dflt emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.dflt-min emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.browser-min emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.bun-min emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.node-min emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.bun emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+control.node emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light)
+
+---- EVERY PROBE, chromium, lowered vs rescoped output (run-plain.log) ----
+tokens.dflt-min emulated=light p1: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want dark)
+tokens.dflt-min emulated=light p2: body rgb(255, 255, 255) / rgb(11, 21, 48) (want dark) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+tokens.dflt-min emulated=light p3: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want dark) | #c2 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+tokens.dflt-min emulated=light p4: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+tokens.dflt-min emulated=light p5a: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want dark)
+tokens.dflt-min emulated=light p5b: body rgb(255, 255, 255) / rgb(11, 21, 48) (want dark) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+tokens.dflt-min emulated=light p5c: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want dark)
+tokens.dflt-min emulated=dark p1: body rgb(11, 21, 48) / rgb(245, 241, 232) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+tokens.dflt-min emulated=dark p2: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want light)
+tokens.dflt-min emulated=dark p3: body rgb(11, 21, 48) / rgb(245, 241, 232) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark) | #c2 rgb(20, 33, 61) / rgb(245, 241, 232) (want light)
+tokens.dflt-min emulated=dark p4: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+tokens.dflt-min emulated=dark p5a: body rgb(11, 21, 48) / rgb(245, 241, 232) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+tokens.dflt-min emulated=dark p5b: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want light)
+tokens.dflt-min emulated=dark p5c: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+rescope.dflt-min emulated=light p1: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+rescope.dflt-min emulated=light p2: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+rescope.dflt-min emulated=light p3: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark) | #c2 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+rescope.dflt-min emulated=light p4: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+rescope.dflt-min emulated=light p5a: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+rescope.dflt-min emulated=light p5b: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+rescope.dflt-min emulated=light p5c: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+rescope.dflt-min emulated=dark p1: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+rescope.dflt-min emulated=dark p2: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+rescope.dflt-min emulated=dark p3: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark) | #c2 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+rescope.dflt-min emulated=dark p4: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+rescope.dflt-min emulated=dark p5a: body rgb(255, 255, 255) / rgb(11, 21, 48) (want light) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+rescope.dflt-min emulated=dark p5b: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(248, 246, 241) / rgb(11, 21, 48) (want light)
+rescope.dflt-min emulated=dark p5c: body rgb(11, 21, 48) / rgb(245, 241, 232) (want dark) | #c1 rgb(20, 33, 61) / rgb(245, 241, 232) (want dark)
+
+---- NON-COLOUR TOKENS (run-plain.log; full) ----
+NON-COLOUR TOKENS (light-dark() takes <color> only; values below are computed styles. #pl = data-theme light, #pd = data-theme dark, #ps = no data-theme)
+noncolor.src emulated=light #pl engines-agree=NO
+  chromium: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+  webkit: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.src emulated=light #pd engines-agree=NO
+  chromium: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+  webkit: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.src emulated=light #ps engines-agree=NO
+  chromium: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+  webkit: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.dflt-min emulated=light #pl engines-agree=yes
+  all: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=4px | paddingTop=4px | fontWeight=400 | boxShadow=rgba(0, 0, 0, 0.2) 0px 1px 2px 0px | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.dflt-min emulated=light #pd engines-agree=yes
+  all: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=4px | paddingTop=4px | fontWeight=400 | boxShadow=rgba(0, 0, 0, 0.2) 0px 1px 2px 0px | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.dflt-min emulated=light #ps engines-agree=yes
+  all: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=4px | paddingTop=4px | fontWeight=400 | boxShadow=rgba(0, 0, 0, 0.2) 0px 1px 2px 0px | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.node-min emulated=light #pl engines-agree=NO
+  chromium: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+  webkit: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.node-min emulated=light #pd engines-agree=NO
+  chromium: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+  webkit: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.node-min emulated=light #ps engines-agree=NO
+  chromium: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+  webkit: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.src emulated=dark #pl engines-agree=NO
+  chromium: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+  webkit: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.src emulated=dark #pd engines-agree=NO
+  chromium: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+  webkit: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.src emulated=dark #ps engines-agree=NO
+  chromium: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+  webkit: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.dflt-min emulated=dark #pl engines-agree=yes
+  all: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=12px | paddingTop=16px | fontWeight=700 | boxShadow=rgb(0, 0, 0) 0px 1px 2px 0px | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.dflt-min emulated=dark #pd engines-agree=yes
+  all: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=12px | paddingTop=16px | fontWeight=700 | boxShadow=rgb(0, 0, 0) 0px 1px 2px 0px | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.dflt-min emulated=dark #ps engines-agree=yes
+  all: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=12px | paddingTop=16px | fontWeight=700 | boxShadow=rgb(0, 0, 0) 0px 1px 2px 0px | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.node-min emulated=dark #pl engines-agree=NO
+  chromium: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+  webkit: borderTopColor=rgb(204, 204, 204) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))
+noncolor.node-min emulated=dark #pd engines-agree=NO
+  chromium: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+  webkit: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+noncolor.node-min emulated=dark #ps engines-agree=NO
+  chromium: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=none
+  firefox: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+  webkit: borderTopColor=rgb(51, 51, 51) | borderTopLeftRadius=0px | paddingTop=0px | fontWeight=400 | boxShadow=none | backgroundImage=linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))
+
+---- TAILWIND APP: built CSS rules touching the tokens and matrix (run-tw.log; full) ----
+--- dist-tw/inline-default/assets/*.css : 5055 bytes, light-dark( x0, --lightningcss x14; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--background)}.bg-card{background-color:var(--card)}}
+:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light dark;--background:var(--lightningcss-light,#fff)var(--lightningcss-dark,#0b1530);--foreground:var(--lightningcss-light,#0b1530)var(--lightningcss-dark,#f5f1e8);--card:var(--lightningcss-light,#f8f6f1)var(--lightningcss-dark,#14213d)}
+@media (prefers-color-scheme:dark){:root{--lightningcss-light: ;--lightningcss-dark:initial}}
+[data-theme=light]{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light}
+[data-theme=dark],.dark{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}
+
+--- dist-tw/inline-nominify/assets/*.css : 5940 bytes, light-dark( x3, --lightningcss x0; rules touching tokens (top-level, in file order) ---
+@layer components;
+
+@layer utilities {
+  .h-6 {
+    height: calc(var(--spacing) * 6);
+  }
+
+  .bg-background {
+    background-color: var(--background);
+  }
+
+  .bg-card {
+    background-color: var(--card);
+  }
+}
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#fff, #0b1530);
+  --foreground: light-dark(#0b1530, #f5f1e8);
+  --card: light-dark(#f8f6f1, #14213d);
+}
+[data-theme="light"] {
+  color-scheme: light;
+}
+[data-theme="dark"], .dark {
+  color-scheme: dark;
+}
+
+--- dist-tw/inline-esnext/assets/*.css : 4622 bytes, light-dark( x3, --lightningcss x0; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--background)}.bg-card{background-color:var(--card)}}
+:root{color-scheme:light dark;--background:light-dark(#fff,#0b1530);--foreground:light-dark(#0b1530,#f5f1e8);--card:light-dark(#f8f6f1,#14213d)}
+[data-theme=light]{color-scheme:light}
+[data-theme=dark],.dark{color-scheme:dark}
+
+--- dist-tw/inline-baseline/assets/*.css : 4695 bytes, light-dark( x3, --lightningcss x0; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--background)}.bg-card{background-color:var(--card)}}
+:root{color-scheme:light dark;--background:light-dark(#fff,#0b1530);--foreground:light-dark(#0b1530,#f5f1e8);--card:light-dark(#f8f6f1,#14213d)}
+[data-theme=light]{color-scheme:light}
+[data-theme=dark],.dark{color-scheme:dark}
+
+--- dist-tw/plain-default/assets/*.css : 5129 bytes, light-dark( x0, --lightningcss x14; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--color-background)}.bg-card{background-color:var(--color-card)}}
+:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light dark;--background:var(--lightningcss-light,#fff)var(--lightningcss-dark,#0b1530);--foreground:var(--lightningcss-light,#0b1530)var(--lightningcss-dark,#f5f1e8);--card:var(--lightningcss-light,#f8f6f1)var(--lightningcss-dark,#14213d)}
+@media (prefers-color-scheme:dark){:root{--lightningcss-light: ;--lightningcss-dark:initial}}
+[data-theme=light]{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light}
+[data-theme=dark],.dark{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}
+
+--- dist-tw/plain-baseline/assets/*.css : 4769 bytes, light-dark( x3, --lightningcss x0; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--color-background)}.bg-card{background-color:var(--color-card)}}
+:root{color-scheme:light dark;--background:light-dark(#fff,#0b1530);--foreground:light-dark(#0b1530,#f5f1e8);--card:light-dark(#f8f6f1,#14213d)}
+[data-theme=light]{color-scheme:light}
+[data-theme=dark],.dark{color-scheme:dark}
+
+--- dist-tw/rescope-default/assets/*.css : 5104 bytes, light-dark( x0, --lightningcss x14; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--background)}.bg-card{background-color:var(--card)}}
+:root,[data-theme=light],[data-theme=dark],.dark{--background:var(--lightningcss-light,#fff)var(--lightningcss-dark,#0b1530);--foreground:var(--lightningcss-light,#0b1530)var(--lightningcss-dark,#f5f1e8);--card:var(--lightningcss-light,#f8f6f1)var(--lightningcss-dark,#14213d)}
+:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--lightningcss-light: ;--lightningcss-dark:initial}}
+[data-theme=light]{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light}
+[data-theme=dark],.dark{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}
+
+--- dist-tw/scoped-default/assets/*.css : 5049 bytes, light-dark( x0, --lightningcss x8; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--background)}.bg-card{background-color:var(--card)}}
+:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light dark;--background:#fff;--foreground:#0b1530;--card:#f8f6f1}
+@media (prefers-color-scheme:dark){:root{--lightningcss-light: ;--lightningcss-dark:initial;--background:#0b1530;--foreground:#f5f1e8;--card:#14213d}}
+[data-theme=light]{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;--background:#fff;--foreground:#0b1530;--card:#f8f6f1}
+[data-theme=dark],.dark{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;--background:#0b1530;--foreground:#f5f1e8;--card:#14213d}
+
+--- dist-tw/control-baseline/assets/*.css : 4615 bytes, light-dark( x3, --lightningcss x0; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--background)}.bg-card{background-color:var(--card)}}
+:root{color-scheme:light dark;--background:light-dark(#fff,#0b1530);--foreground:light-dark(#0b1530,#f5f1e8);--card:light-dark(#f8f6f1,#14213d)}
+
+TAILWIND APP MATRIX (vite build + vite preview; bg-background / bg-card utilities, body)
+each cell = one letter per page in this order: p1 p2 p3 p4 p5a p5b p5c   (P = every probe matched, F = at least one probe differed)
+variant               emulated  chromium  firefox   webkit    engines agree
+inline-default        light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+inline-nominify       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+inline-esnext         light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+inline-baseline       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+plain-default         light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+plain-baseline        light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope-default       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped-default        light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+control-baseline      light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+inline-default        dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+inline-nominify       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+inline-esnext         dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+inline-baseline       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+plain-default         dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+plain-baseline        dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope-default       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped-default        dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+control-baseline      dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+
+PASS COUNT PER VARIANT (cells = pages x emulations x engines)
+inline-default        9/42
+inline-nominify       42/42
+inline-esnext         42/42
+inline-baseline       42/42
+plain-default         9/42
+plain-baseline        42/42
+rescope-default       42/42
+scoped-default        42/42
+control-baseline      9/42
+
+MEASURED VALUES FOR FAILING CELLS (per variant and emulation: first failing page, first failing engine; all its bad probes)
+inline-default emulated=light p1 [chromium,firefox,webkit] #bg1 bg=rgb(255, 255, 255) want rgb(11, 21, 48) (dark) ; #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark)
+plain-default emulated=light p1 [chromium,firefox,webkit] #bg1 bg=rgb(255, 255, 255) want rgb(11, 21, 48) (dark) ; #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark)
+control-baseline emulated=light p1 [chromium,firefox,webkit] #bg1 bg=rgb(255, 255, 255) want rgb(11, 21, 48) (dark) ; #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark)
+inline-default emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light) ; #bg0 bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; #c0 bg=rgb(20, 33, 61) want rgb(248, 246, 241) (light)
+plain-default emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light) ; #bg0 bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; #c0 bg=rgb(20, 33, 61) want rgb(248, 246, 241) (light)
+control-baseline emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light) ; #bg0 bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; #c0 bg=rgb(20, 33, 61) want rgb(248, 246, 241) (light)
+
+---- TAILWIND APP, vite dev server (dev-check.log; full) ----
+$ bunx vite --port 4298   (dev server, tokens=tokens.css mapping=inline)
+GET /app.css?direct : 5226 bytes, light-dark( x3, --lightningcss x0
+dev inline-default emulated=light chromium PPPPPPP   (pages p1 p2 p3 p4 p5a p5b p5c)
+dev inline-default emulated=dark chromium PPPPPPP   (pages p1 p2 p3 p4 p5a p5b p5c)
+dev inline-default emulated=light firefox PPPPPPP   (pages p1 p2 p3 p4 p5a p5b p5c)
+dev inline-default emulated=dark firefox PPPPPPP   (pages p1 p2 p3 p4 p5a p5b p5c)
+dev inline-default emulated=light webkit PPPPPPP   (pages p1 p2 p3 p4 p5a p5b p5c)
+dev inline-default emulated=dark webkit PPPPPPP   (pages p1 p2 p3 p4 p5a p5b p5c)
+
+---- bun build --help, grep for CSS-target-like flags ----
+60:      --conditions=<val>                          Pass custom conditions to resolve
+63:      --env=<val>                                 Inline environment variables into the bundle as process.env.${name}
+
+---- vite default target (read from node_modules/vite/dist/node/chunks/node.js:720) and tailwind's own lightningcss targets (node_modules/@tailwindcss/node/dist/index.mjs) ----
+const ESBUILD_BASELINE_WIDELY_AVAILABLE_TARGET = [
+	"chrome111",
+	"edge111",
+	"firefox114",
+	"safari16.4",
+	"ios16.4"
+];
+targets:{safari:16<<16|1024,ios_saf:16<<16|1024,firefox:8388608,chrome:7274496}
+  (8388608 >> 16 = 128, 7274496 >> 16 = 111, 16<<16|1024 = safari 16.4)
+
+NOTES
+Measured:
+  - Source form (tokens.css, light-dark() inside custom properties on :root, color-scheme per [data-theme] / .dark): 42/42 cells pass, i.e. all 7 pages x
+    light and dark emulation x Chromium, Firefox, WebKit. The card inside a light page renders dark, the card inside a dark page renders light,
+    three levels deep (p3) flip, and .dark behaves like data-theme="dark" (p5a-p5c). Every engine agreed on every colour row (matrix column "engines agree" is yes in all 80 rows).
+  - bun build with no flag and with --target=browser produce byte-identical output for all 5 token files, with and without --minify (build.ts identity checks).
+    That output has no light-dark(): each light-dark(a,b) becomes "var(--buncss-light,a)var(--buncss-dark,b)", :root gets "--buncss-light:initial;--buncss-dark: ;",
+    an @media (prefers-color-scheme:dark) block flips the pair on :root, and every rule that declares color-scheme ([data-theme=light], [data-theme=dark],.dark) gets its own pair.
+    A rule that only holds light-dark() and no color-scheme gets no pair (built/rescope.dflt-min.css, first rule). tokens.css grows 422 B -> 624 B minified (763 B unminified).
+  - That lowered tokens.css FAILS the nested flip: 9/42 in each of tokens.dflt, tokens.dflt-min, tokens.browser-min, identically in the 3 engines. The 9 passes are p4 (no data-theme) in both
+    emulations and p5c in dark emulation, the only cells where nothing has to override the page. In light emulation p1 the dark card is rgb(248, 246, 241), want rgb(20, 33, 61).
+    Body-level scopes fail too: in p2 the body with data-theme="dark" renders rgb(255, 255, 255) in light emulation (EVERY PROBE table). probe-var.log shows the cause: the computed --card on the
+    dark card is "#f8f6f1" in the lowered build and the unresolved "light-dark(#f8f6f1, #14213d)" in the source build, so the lowered value was fixed on :root and inherited.
+  - The same lowered file passes when data-theme sits only on <html> (run-html.log h1, h2: 12/24 overall for tokens.dflt-min; the 12 failures are h3 and h4, a card with the opposite theme inside the themed <html>).
+    So a plain <html data-theme> toggle with no nested opposite scope survives lowering; any nested scope does not.
+  - --target=bun and --target=node are byte-identical to each other (5 files x min and non-min). They keep light-dark() as written (3 occurrences in tokens.css) and the plain color-scheme rules.
+    What they drop relative to the browser/default output is only the fallback machinery: the "--buncss-light:initial;--buncss-dark: ;" pair on :root, the @media (prefers-color-scheme:dark) block,
+    and the pair inside [data-theme=light] and [data-theme=dark],.dark (diff above). They still shorten colours (#ffffff -> #fff). 348 B vs 624 B minified, 436 B vs 763 B unminified.
+    Their output flips: 42/42 for tokens.bun-min, tokens.node-min, tokens.bun, tokens.node in all 3 engines.
+  - tokens.direct (light-dark() inside body/.card declarations, no custom properties) is 42/42 in all 8 forms including the lowered ones: the toggle pair is read on the element that is styled.
+    tokens.scoped (no light-dark(), variables redeclared per scope) is 42/42 in all 8 forms. tokens.rescope (custom properties holding light-dark(), declared on
+    ":root, [data-theme=light], [data-theme=dark], .dark") is 42/42 in all 8 forms including the lowered ones (673 B minified lowered, 397 B with --target=node), and 24/24 in run-html.log.
+    Sums per token file (8 forms x 42 cells): direct 336/336, rescope 336/336, scoped 336/336, tokens 237/336, control 72/336.
+  - Negative control: tokens.control (no per-scope color-scheme) fails in all 8 forms, 9/42 each, in all 3 engines; p1 light shows the card rgb(248, 246, 241) want rgb(20, 33, 61) and p1 dark shows
+    the body rgb(11, 21, 48) want rgb(255, 255, 255). Its pass pattern (p4 and p5c-dark) matches the lowered tokens.css, so the harness does detect a failing flip.
+  - Tailwind app (vite 8.3.4, tailwindcss 4.3.3, @theme inline { --color-card: var(--card); ... } and bg-card / bg-background utilities, vite build + vite preview):
+    inline-default 9/42 (built CSS: light-dark( x0, --lightningcss x14); inline-nominify (cssMinify false) 42/42; inline-esnext (cssTarget esnext) 42/42; inline-baseline
+    (cssTarget chrome123, firefox120, safari17.5) 42/42. The non-inline "@theme { --color-card: var(--card) }" mapping behaves the same: plain-default 9/42, plain-baseline 42/42. So @theme inline is
+    not what breaks the flip; Lightning CSS lowering in the production build is. rescope-default (default target, rescoped tokens) 42/42, scoped-default 42/42, control-baseline 9/42 (negative control).
+    Vite's default build target is chrome111, edge111, firefox114, safari16.4, ios16.4 (node_modules/vite/dist/node/chunks/node.js:720), which lowers; the vite dev server does not lower (dev-check.log:
+    light-dark( x3, 42/42 in all 3 engines).
+  - Non-colour arguments: native light-dark(4px, 12px), light-dark(400, 700) and light-dark(<shadow>, <shadow>) are invalid in all 3 engines (computed 0px, 400, none, i.e. the property falls back
+    to its initial value). light-dark(<gradient>, <gradient>) is applied and flips in Firefox 151 and WebKit 26.5 but computes to none in Chromium 149. The border colour (a real colour) flips natively. The
+    lowered output applies the lengths, weight, shadow and gradient in every engine, but resolved once on :root: #pd (data-theme dark) keeps the light values in light emulation (radius 4px, weight 400).
+  - bun build --help shows no flag that selects CSS browser targets (grep above matched only --conditions and --env).
+Inferred:
+  - Why the lowered tokens.css fails: custom properties that contain var() are substituted where declared and inherited as the substituted value, so --background/--card are fixed on :root before a nested
+    [data-theme=dark] sets its own toggles. Supported by probe-var.log, not derived from the spec text here.
+  - Bun's browser target uses a fixed baseline that does not know light-dark(); it cannot be changed from the CLI (no flag, default == --target=browser byte for byte). The bun and node targets assume a runtime,
+    not a browser, so they skip browser lowering. Their output is a measurement, not a recommendation to ship CSS built for a server target.
+  - cssTarget chrome123, firefox120, safari17.5 stops the lowering (measured), and chrome123 / firefox120 / safari17.5 are the versions where light-dark() first shipped (general knowledge, not bisected here).
+  - tokens.rescope costs an override path: an app that overrides "--card" on :root is beaten on any element matching [data-theme] or .dark, because the same custom property is redeclared there.
+    Not measured.
+Unverified:
+  - Stand-in tokens (3 colours), not the real src/theme.css, real components, @layer stacking or the registry items.
+  - The repo's own build of sapphire-ui.css (vite lib mode) was not run, so whether it lowers light-dark() is unknown. Tailwind CLI, esbuild, Parcel, Astro, Next, the Bun.build() JS API and
+    bunfig settings, other bun/vite/tailwind/lightningcss versions, and the exact minimum cssTarget versions were not tested.
+  - Engines older than the cached ones (Safari before 17.5, Firefox before 120, Chrome before 123), real OS dark mode, forced-colors, print, and data-theme and .dark on the same element were not tested.
+  - Screenshots were taken for variants tokens.src, tokens.dflt-min, tokens.node-min, rescope.dflt-min, control.src on p1-p3 only; the claims rest on the computed values, the screenshots only illustrate them.
+
+VERDICT: YES-IF the light-dark() tokens are declared on ":root, [data-theme], .dark" (or written inside declarations): the plan's :root-only custom-property form flips natively, but NO after bun build (default target) and after Vite's default production build, which lower it.

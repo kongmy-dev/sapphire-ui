@@ -1,0 +1,1 @@
+:root{color-scheme:light dark}[data-theme=light]{color-scheme:light}[data-theme=dark],.dark{color-scheme:dark}body{color:light-dark(#0b1530,#f5f1e8);background-color:light-dark(#fff,#0b1530)}.card{color:light-dark(#0b1530,#f5f1e8);background-color:light-dark(#f8f6f1,#14213d)}

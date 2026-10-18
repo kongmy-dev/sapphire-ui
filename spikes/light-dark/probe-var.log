@@ -1,0 +1,48 @@
+chromium tokens.src p1 emulated=light
+  html: --card=[light-dark(#f8f6f1, #14213d)] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[light-dark(#f8f6f1, #14213d)] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[light-dark(#f8f6f1, #14213d)] color-scheme=[dark] background-color=[rgb(20, 33, 61)]
+chromium tokens.dflt-min p1 emulated=light
+  html: --card=[#f8f6f1] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[#f8f6f1] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[#f8f6f1] color-scheme=[dark] background-color=[rgb(248, 246, 241)]
+chromium tokens.node-min p1 emulated=light
+  html: --card=[light-dark(#f8f6f1,#14213d)] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[light-dark(#f8f6f1,#14213d)] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[light-dark(#f8f6f1,#14213d)] color-scheme=[dark] background-color=[rgb(20, 33, 61)]
+chromium direct.dflt-min p1 emulated=light
+  html: --card=[] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[] color-scheme=[dark] background-color=[rgb(20, 33, 61)]
+firefox tokens.src p1 emulated=light
+  html: --card=[light-dark(#f8f6f1, #14213d)] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[light-dark(#f8f6f1, #14213d)] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[light-dark(#f8f6f1, #14213d)] color-scheme=[dark] background-color=[rgb(20, 33, 61)]
+firefox tokens.dflt-min p1 emulated=light
+  html: --card=[#f8f6f1] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[#f8f6f1] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[#f8f6f1] color-scheme=[dark] background-color=[rgb(248, 246, 241)]
+firefox tokens.node-min p1 emulated=light
+  html: --card=[light-dark(#f8f6f1,#14213d)] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[light-dark(#f8f6f1,#14213d)] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[light-dark(#f8f6f1,#14213d)] color-scheme=[dark] background-color=[rgb(20, 33, 61)]
+firefox direct.dflt-min p1 emulated=light
+  html: --card=[] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[] color-scheme=[dark] background-color=[rgb(20, 33, 61)]
+webkit tokens.src p1 emulated=light
+  html: --card=[light-dark(#f8f6f1, #14213d)] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[light-dark(#f8f6f1, #14213d)] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[light-dark(#f8f6f1, #14213d)] color-scheme=[dark] background-color=[rgb(20, 33, 61)]
+webkit tokens.dflt-min p1 emulated=light
+  html: --card=[#f8f6f1] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[#f8f6f1] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[#f8f6f1] color-scheme=[dark] background-color=[rgb(248, 246, 241)]
+webkit tokens.node-min p1 emulated=light
+  html: --card=[light-dark(#f8f6f1,#14213d)] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[light-dark(#f8f6f1,#14213d)] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[light-dark(#f8f6f1,#14213d)] color-scheme=[dark] background-color=[rgb(20, 33, 61)]
+webkit direct.dflt-min p1 emulated=light
+  html: --card=[] color-scheme=[light dark] background-color=[rgba(0, 0, 0, 0)]
+  body: --card=[] color-scheme=[light] background-color=[rgb(255, 255, 255)]
+  #c1: --card=[] color-scheme=[dark] background-color=[rgb(20, 33, 61)]

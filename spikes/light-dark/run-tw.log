@@ -1,0 +1,133 @@
+$ TW_OUT=inline-default TW_BUILD='{}' bunx vite build   (tokens=tokens.css mapping=inline)
+$ TW_OUT=inline-nominify TW_BUILD='{"cssMinify":false}' bunx vite build   (tokens=tokens.css mapping=inline)
+$ TW_OUT=inline-esnext TW_BUILD='{"cssTarget":"esnext"}' bunx vite build   (tokens=tokens.css mapping=inline)
+$ TW_OUT=inline-baseline TW_BUILD='{"cssTarget":["chrome123","firefox120","safari17.5"]}' bunx vite build   (tokens=tokens.css mapping=inline)
+$ TW_OUT=plain-default TW_BUILD='{}' bunx vite build   (tokens=tokens.css mapping=plain)
+$ TW_OUT=plain-baseline TW_BUILD='{"cssTarget":["chrome123","firefox120","safari17.5"]}' bunx vite build   (tokens=tokens.css mapping=plain)
+$ TW_OUT=rescope-default TW_BUILD='{}' bunx vite build   (tokens=tokens.rescope.css mapping=inline)
+$ TW_OUT=scoped-default TW_BUILD='{}' bunx vite build   (tokens=tokens.scoped.css mapping=inline)
+$ TW_OUT=control-baseline TW_BUILD='{"cssTarget":["chrome123","firefox120","safari17.5"]}' bunx vite build   (tokens=tokens.control.css mapping=inline)
+$ bunx vite preview --port 4299 --strictPort
+
+engines: chromium 149.0.7827.55 | firefox 151.0 | webkit 26.5
+
+--- dist-tw/inline-default/assets/*.css : 5055 bytes, light-dark( x0, --lightningcss x14; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--background)}.bg-card{background-color:var(--card)}}
+:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light dark;--background:var(--lightningcss-light,#fff)var(--lightningcss-dark,#0b1530);--foreground:var(--lightningcss-light,#0b1530)var(--lightningcss-dark,#f5f1e8);--card:var(--lightningcss-light,#f8f6f1)var(--lightningcss-dark,#14213d)}
+@media (prefers-color-scheme:dark){:root{--lightningcss-light: ;--lightningcss-dark:initial}}
+[data-theme=light]{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light}
+[data-theme=dark],.dark{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}
+
+--- dist-tw/inline-nominify/assets/*.css : 5940 bytes, light-dark( x3, --lightningcss x0; rules touching tokens (top-level, in file order) ---
+@layer components;
+
+@layer utilities {
+  .h-6 {
+    height: calc(var(--spacing) * 6);
+  }
+
+  .bg-background {
+    background-color: var(--background);
+  }
+
+  .bg-card {
+    background-color: var(--card);
+  }
+}
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#fff, #0b1530);
+  --foreground: light-dark(#0b1530, #f5f1e8);
+  --card: light-dark(#f8f6f1, #14213d);
+}
+[data-theme="light"] {
+  color-scheme: light;
+}
+[data-theme="dark"], .dark {
+  color-scheme: dark;
+}
+
+--- dist-tw/inline-esnext/assets/*.css : 4622 bytes, light-dark( x3, --lightningcss x0; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--background)}.bg-card{background-color:var(--card)}}
+:root{color-scheme:light dark;--background:light-dark(#fff,#0b1530);--foreground:light-dark(#0b1530,#f5f1e8);--card:light-dark(#f8f6f1,#14213d)}
+[data-theme=light]{color-scheme:light}
+[data-theme=dark],.dark{color-scheme:dark}
+
+--- dist-tw/inline-baseline/assets/*.css : 4695 bytes, light-dark( x3, --lightningcss x0; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--background)}.bg-card{background-color:var(--card)}}
+:root{color-scheme:light dark;--background:light-dark(#fff,#0b1530);--foreground:light-dark(#0b1530,#f5f1e8);--card:light-dark(#f8f6f1,#14213d)}
+[data-theme=light]{color-scheme:light}
+[data-theme=dark],.dark{color-scheme:dark}
+
+--- dist-tw/plain-default/assets/*.css : 5129 bytes, light-dark( x0, --lightningcss x14; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--color-background)}.bg-card{background-color:var(--color-card)}}
+:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light dark;--background:var(--lightningcss-light,#fff)var(--lightningcss-dark,#0b1530);--foreground:var(--lightningcss-light,#0b1530)var(--lightningcss-dark,#f5f1e8);--card:var(--lightningcss-light,#f8f6f1)var(--lightningcss-dark,#14213d)}
+@media (prefers-color-scheme:dark){:root{--lightningcss-light: ;--lightningcss-dark:initial}}
+[data-theme=light]{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light}
+[data-theme=dark],.dark{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}
+
+--- dist-tw/plain-baseline/assets/*.css : 4769 bytes, light-dark( x3, --lightningcss x0; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--color-background)}.bg-card{background-color:var(--color-card)}}
+:root{color-scheme:light dark;--background:light-dark(#fff,#0b1530);--foreground:light-dark(#0b1530,#f5f1e8);--card:light-dark(#f8f6f1,#14213d)}
+[data-theme=light]{color-scheme:light}
+[data-theme=dark],.dark{color-scheme:dark}
+
+--- dist-tw/rescope-default/assets/*.css : 5104 bytes, light-dark( x0, --lightningcss x14; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--background)}.bg-card{background-color:var(--card)}}
+:root,[data-theme=light],[data-theme=dark],.dark{--background:var(--lightningcss-light,#fff)var(--lightningcss-dark,#0b1530);--foreground:var(--lightningcss-light,#0b1530)var(--lightningcss-dark,#f5f1e8);--card:var(--lightningcss-light,#f8f6f1)var(--lightningcss-dark,#14213d)}
+:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--lightningcss-light: ;--lightningcss-dark:initial}}
+[data-theme=light]{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light}
+[data-theme=dark],.dark{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}
+
+--- dist-tw/scoped-default/assets/*.css : 5049 bytes, light-dark( x0, --lightningcss x8; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--background)}.bg-card{background-color:var(--card)}}
+:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light dark;--background:#fff;--foreground:#0b1530;--card:#f8f6f1}
+@media (prefers-color-scheme:dark){:root{--lightningcss-light: ;--lightningcss-dark:initial;--background:#0b1530;--foreground:#f5f1e8;--card:#14213d}}
+[data-theme=light]{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;--background:#fff;--foreground:#0b1530;--card:#f8f6f1}
+[data-theme=dark],.dark{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;--background:#0b1530;--foreground:#f5f1e8;--card:#14213d}
+
+--- dist-tw/control-baseline/assets/*.css : 4615 bytes, light-dark( x3, --lightningcss x0; rules touching tokens (top-level, in file order) ---
+@layer components;@layer utilities{.h-6{height:calc(var(--spacing) * 6)}.bg-background{background-color:var(--background)}.bg-card{background-color:var(--card)}}
+:root{color-scheme:light dark;--background:light-dark(#fff,#0b1530);--foreground:light-dark(#0b1530,#f5f1e8);--card:light-dark(#f8f6f1,#14213d)}
+
+TAILWIND APP MATRIX (vite build + vite preview; bg-background / bg-card utilities, body)
+each cell = one letter per page in this order: p1 p2 p3 p4 p5a p5b p5c   (P = every probe matched, F = at least one probe differed)
+variant               emulated  chromium  firefox   webkit    engines agree
+inline-default        light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+inline-nominify       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+inline-esnext         light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+inline-baseline       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+plain-default         light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+plain-baseline        light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope-default       light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped-default        light     PPPPPPP   PPPPPPP   PPPPPPP   yes
+control-baseline      light     FFFPFFF   FFFPFFF   FFFPFFF   yes
+inline-default        dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+inline-nominify       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+inline-esnext         dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+inline-baseline       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+plain-default         dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+plain-baseline        dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+rescope-default       dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+scoped-default        dark      PPPPPPP   PPPPPPP   PPPPPPP   yes
+control-baseline      dark      FFFPFFP   FFFPFFP   FFFPFFP   yes
+
+PASS COUNT PER VARIANT (cells = pages x emulations x engines)
+inline-default        9/42
+inline-nominify       42/42
+inline-esnext         42/42
+inline-baseline       42/42
+plain-default         9/42
+plain-baseline        42/42
+rescope-default       42/42
+scoped-default        42/42
+control-baseline      9/42
+
+MEASURED VALUES FOR FAILING CELLS (per variant and emulation: first failing page, first failing engine; all its bad probes)
+inline-default emulated=light p1 [chromium,firefox,webkit] #bg1 bg=rgb(255, 255, 255) want rgb(11, 21, 48) (dark) ; #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark)
+plain-default emulated=light p1 [chromium,firefox,webkit] #bg1 bg=rgb(255, 255, 255) want rgb(11, 21, 48) (dark) ; #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark)
+control-baseline emulated=light p1 [chromium,firefox,webkit] #bg1 bg=rgb(255, 255, 255) want rgb(11, 21, 48) (dark) ; #c1 bg=rgb(248, 246, 241) want rgb(20, 33, 61) (dark)
+inline-default emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light) ; #bg0 bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; #c0 bg=rgb(20, 33, 61) want rgb(248, 246, 241) (light)
+plain-default emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light) ; #bg0 bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; #c0 bg=rgb(20, 33, 61) want rgb(248, 246, 241) (light)
+control-baseline emulated=dark p1 [chromium,firefox,webkit] body bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; body fg=rgb(245, 241, 232) want rgb(11, 21, 48) (light) ; #bg0 bg=rgb(11, 21, 48) want rgb(255, 255, 255) (light) ; #c0 bg=rgb(20, 33, 61) want rgb(248, 246, 241) (light)

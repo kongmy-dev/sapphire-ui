@@ -1,0 +1,8 @@
+$ bunx vite --port 4298   (dev server, tokens=tokens.css mapping=inline)
+GET /app.css?direct : 5226 bytes, light-dark( x3, --lightningcss x0
+dev inline-default emulated=light chromium PPPPPPP   (pages p1 p2 p3 p4 p5a p5b p5c)
+dev inline-default emulated=dark chromium PPPPPPP   (pages p1 p2 p3 p4 p5a p5b p5c)
+dev inline-default emulated=light firefox PPPPPPP   (pages p1 p2 p3 p4 p5a p5b p5c)
+dev inline-default emulated=dark firefox PPPPPPP   (pages p1 p2 p3 p4 p5a p5b p5c)
+dev inline-default emulated=light webkit PPPPPPP   (pages p1 p2 p3 p4 p5a p5b p5c)
+dev inline-default emulated=dark webkit PPPPPPP   (pages p1 p2 p3 p4 p5a p5b p5c)

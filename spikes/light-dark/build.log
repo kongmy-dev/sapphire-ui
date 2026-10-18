@@ -1,0 +1,76 @@
+bun 1.4.3
+variant              command                                                            bytes  light-dark(  --buncss
+tokens.src           (source, no build) tokens.css                                        422            3         0
+tokens.dflt          bun build tokens.css  --outfile=built/tokens.dflt.css                763            0        14
+tokens.dflt-min      bun build tokens.css --minify --outfile=built/tokens.dflt-min.css    624            0        14
+tokens.browser-min   bun build tokens.css --target=browser --minify --outfile=built/tokens.browser-min.css  624            0        14
+tokens.bun-min       bun build tokens.css --target=bun --minify --outfile=built/tokens.bun-min.css  348            3         0
+tokens.node-min      bun build tokens.css --target=node --minify --outfile=built/tokens.node-min.css  348            3         0
+tokens.bun           bun build tokens.css --target=bun --outfile=built/tokens.bun.css     436            3         0
+tokens.node          bun build tokens.css --target=node --outfile=built/tokens.node.css   436            3         0
+rescope.src          (source, no build) tokens.rescope.css                                483            3         0
+rescope.dflt         bun build tokens.rescope.css  --outfile=built/rescope.dflt.css       832            0        14
+rescope.dflt-min     bun build tokens.rescope.css --minify --outfile=built/rescope.dflt-min.css  673            0        14
+rescope.browser-min  bun build tokens.rescope.css --target=browser --minify --outfile=built/rescope.browser-min.css  673            0        14
+rescope.bun-min      bun build tokens.rescope.css --target=bun --minify --outfile=built/rescope.bun-min.css  397            3         0
+rescope.node-min     bun build tokens.rescope.css --target=node --minify --outfile=built/rescope.node-min.css  397            3         0
+rescope.bun          bun build tokens.rescope.css --target=bun --outfile=built/rescope.bun.css  505            3         0
+rescope.node         bun build tokens.rescope.css --target=node --outfile=built/rescope.node.css  505            3         0
+direct.src           (source, no build) tokens.direct.css                                 340            4         0
+direct.dflt          bun build tokens.direct.css  --outfile=built/direct.dflt.css         716            0        16
+direct.dflt-min      bun build tokens.direct.css --minify --outfile=built/direct.dflt-min.css  579            0        16
+direct.browser-min   bun build tokens.direct.css --target=browser --minify --outfile=built/direct.browser-min.css  579            0        16
+direct.bun-min       bun build tokens.direct.css --target=bun --minify --outfile=built/direct.bun-min.css  277            4         0
+direct.node-min      bun build tokens.direct.css --target=node --minify --outfile=built/direct.node-min.css  277            4         0
+direct.bun           bun build tokens.direct.css --target=bun --outfile=built/direct.bun.css  361            4         0
+direct.node          bun build tokens.direct.css --target=node --outfile=built/direct.node.css  361            4         0
+scoped.src           (source, no build) tokens.scoped.css                                 627            0         0
+scoped.dflt          bun build tokens.scoped.css  --outfile=built/scoped.dflt.css         833            0         8
+scoped.dflt-min      bun build tokens.scoped.css --minify --outfile=built/scoped.dflt-min.css  654            0         8
+scoped.browser-min   bun build tokens.scoped.css --target=browser --minify --outfile=built/scoped.browser-min.css  654            0         8
+scoped.bun-min       bun build tokens.scoped.css --target=bun --minify --outfile=built/scoped.bun-min.css  498            0         0
+scoped.node-min      bun build tokens.scoped.css --target=node --minify --outfile=built/scoped.node-min.css  498            0         0
+scoped.bun           bun build tokens.scoped.css --target=bun --outfile=built/scoped.bun.css  645            0         0
+scoped.node          bun build tokens.scoped.css --target=node --outfile=built/scoped.node.css  645            0         0
+control.src          (source, no build) tokens.control.css                                319            3         0
+control.dflt         bun build tokens.control.css  --outfile=built/control.dflt.css       576            0        10
+control.dflt-min     bun build tokens.control.css --minify --outfile=built/control.dflt-min.css  466            0        10
+control.browser-min  bun build tokens.control.css --target=browser --minify --outfile=built/control.browser-min.css  466            0        10
+control.bun-min      bun build tokens.control.css --target=bun --minify --outfile=built/control.bun-min.css  268            3         0
+control.node-min     bun build tokens.control.css --target=node --minify --outfile=built/control.node-min.css  268            3         0
+control.bun          bun build tokens.control.css --target=bun --outfile=built/control.bun.css  341            3         0
+control.node         bun build tokens.control.css --target=node --outfile=built/control.node.css  341            3         0
+noncolor.src         (source, no build) noncolor.css                                      618            6         0
+noncolor.dflt        bun build noncolor.css  --outfile=built/noncolor.dflt.css           1030            0        20
+noncolor.dflt-min    bun build noncolor.css --minify --outfile=built/noncolor.dflt-min.css  864            0        20
+noncolor.browser-min bun build noncolor.css --target=browser --minify --outfile=built/noncolor.browser-min.css  864            0        20
+noncolor.bun-min     bun build noncolor.css --target=bun --minify --outfile=built/noncolor.bun-min.css  510            6         0
+noncolor.node-min    bun build noncolor.css --target=node --minify --outfile=built/noncolor.node-min.css  510            6         0
+noncolor.bun         bun build noncolor.css --target=bun --outfile=built/noncolor.bun.css  619            6         0
+noncolor.node        bun build noncolor.css --target=node --outfile=built/noncolor.node.css  619            6         0
+
+BYTE-IDENTITY CHECKS (bun build output compared on stdout, no --outfile)
+tokens.css           [(none)] vs [--target=browser] identical=true
+tokens.css           [--minify] vs [--target=browser --minify] identical=true
+tokens.css           [--target=bun] vs [--target=node] identical=true
+tokens.css           [--target=bun --minify] vs [--target=node --minify] identical=true
+tokens.rescope.css   [(none)] vs [--target=browser] identical=true
+tokens.rescope.css   [--minify] vs [--target=browser --minify] identical=true
+tokens.rescope.css   [--target=bun] vs [--target=node] identical=true
+tokens.rescope.css   [--target=bun --minify] vs [--target=node --minify] identical=true
+tokens.direct.css    [(none)] vs [--target=browser] identical=true
+tokens.direct.css    [--minify] vs [--target=browser --minify] identical=true
+tokens.direct.css    [--target=bun] vs [--target=node] identical=true
+tokens.direct.css    [--target=bun --minify] vs [--target=node --minify] identical=true
+tokens.scoped.css    [(none)] vs [--target=browser] identical=true
+tokens.scoped.css    [--minify] vs [--target=browser --minify] identical=true
+tokens.scoped.css    [--target=bun] vs [--target=node] identical=true
+tokens.scoped.css    [--target=bun --minify] vs [--target=node --minify] identical=true
+tokens.control.css   [(none)] vs [--target=browser] identical=true
+tokens.control.css   [--minify] vs [--target=browser --minify] identical=true
+tokens.control.css   [--target=bun] vs [--target=node] identical=true
+tokens.control.css   [--target=bun --minify] vs [--target=node --minify] identical=true
+noncolor.css         [(none)] vs [--target=browser] identical=true
+noncolor.css         [--minify] vs [--target=browser --minify] identical=true
+noncolor.css         [--target=bun] vs [--target=node] identical=true
+noncolor.css         [--target=bun --minify] vs [--target=node --minify] identical=true
