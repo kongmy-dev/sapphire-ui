@@ -1,0 +1,285 @@
+EXPERIMENT 5 and 6 - shadcn build, a registry:base item, and vendored paths (spikes/registry)
+
+Question 5: can a pinned `shadcn build` emit npm dependencies with versions, and can
+one `registry:base` item, added with `shadcn add` into an existing app, (a) install
+@kongmy-dev/sapphire-ui, (b) add the stylesheet @import to the app's CSS entry,
+(c) bring the fonts? Can an item write a file outside the app (the consumer skill at
+~/.claude/skills/sapphire/SKILL.md)? Does `shadcn registry validate` accept the items?
+Question 6: do vendored files land at @/components/ui/<name>.tsx when the source keeps
+components/<name>/<name>.tsx beside <name>.css, <name>.examples.tsx, <name>.test.tsx,
+and where does a component's CSS file land?
+
+VERDICT 5: YES-IF three conditions hold, and NO for the home-directory skill.
+  (a) package: YES.  (b) @import: YES.  (c) fonts: YES-IF the font package is pinned in
+  the base item's `dependencies` and imported through the item's `css` field; a
+  `registry:font` item whose `dependency` carries a version breaks the build.
+  Skill outside the app: NO. `~` in a target means the project root, and `..` or an
+  absolute path is refused. Fallback: the skill lands at <app>/.claude/skills/sapphire/
+  SKILL.md, or the consumer copies it with one documented line.
+  validate: YES, with one rule: an item's files cannot leave the directory of the
+  registry.json that declares them.
+VERDICT 6: YES-IF each component's item lists only <name>.tsx and <name>.css as
+  `registry:ui`, and the app is a Vite app with the `@` alias and `vite/client` types.
+  Both files land flat in src/components/ui/. Examples and tests are never vendored
+  unless an item lists them.
+
+Everything is MEASURED unless it is labelled inferred or unverified. The raw transcript
+of the final run is evidence.txt (temporary paths replaced by <tmp>); the commands are
+in evidence.zsh and run.ts.
+
+CONTRADICTS THE PLAN (plan text: "A registry:base item adds the npm package, the
+stylesheet import, the fonts and the consumer skill; npm dependencies are versioned
+from package.json; a slim generator stays only if shadcn build cannot derive them;
+vendored files land at @/components/ui/<name>")
+  1. The skill cannot go to ~/.claude/skills. See "SKILL TARGET".
+  2. shadcn build cannot derive versions. It copies each `dependencies` string as
+     written; a bare name stays bare even with package.json beside it. The slim
+     generator stays: it must write `name@version` from package.json.
+  3. "the fonts" works only through the explicit form. See "FONTS".
+  4. Fallback for the @import is not needed: the CLI adds it.
+  5. A base item added with `add` is a plain item; with `init` it merges shadcn's own
+     defaults unless it says `"extends": "none"`. See "ADD VERSUS INIT".
+
+ENVIRONMENT (measured)
+  bunx --bun shadcn@4.22.0 --version  ->  4.22.0   (build, validate, add, init: all pinned)
+  bun 1.4.3, Darwin arm64
+  Consumer app: vite 7.1.9, tailwindcss 4.1.14, @tailwindcss/vite 4.1.14, react 19.3.1,
+  react-dom 19.3.1, typescript 6.0.3, @types/react 19.2.17, @types/react-dom 19.2.3
+  Package under test: @kongmy-dev/sapphire-ui 3.0.0 (stylesheet exported as ./style.css)
+  Font package: @fontsource-variable/inter 5.3.0 (5.3.9 for material-symbols-outlined)
+  REGISTRY_URL unset in the shell, and stripped from the CLI's environment by run.ts.
+  The CLI ran with HOME set to a temporary directory, stdin closed, a 180 s timeout, and
+  BUN_INSTALL_CACHE_DIR pointing at the real cache so it did not download again.
+  The consumer is a git repository; every "changed" claim below is `git status
+  --porcelain -uall` or `git diff` against the scaffold commit.
+
+FILES (under spikes/registry/)
+  src/registry.json                   root: `include` of three chunks, plus one root item
+  src/base/registry.json              the base item and the font and base probes
+  src/base/SKILL.md                   stand-in skill
+  src/components/button/registry.json the button item and the file probes
+  src/components/button/button.tsx, button.css, button.examples.tsx, button.test.tsx
+  src/probes/registry.json, src/probes/SKILL.md   the two out-of-project target probes
+  run.ts                              prepare (build, serve from a child process,
+                                      scaffold and commit a consumer), shadcn, stop
+  evidence.zsh, evidence.txt          the final run and its transcript
+  package.json, bun.lock, tsconfig.json, env.d.ts, .gitignore
+
+COMMANDS RUN (all from spikes/registry)
+  bun install --ignore-scripts
+  bunx --bun shadcn@4.22.0 registry validate            (in src/)
+  bun run.ts prepare        (shadcn build src/registry.json -o <tmp>/out; serve; scaffold)
+  bun run.ts shadcn add @sapphire/base --yes
+  bun run.ts shadcn add @sapphire/button --yes
+  bun run.ts shadcn init @sapphire/base --yes [--force --no-reinstall]
+  bun run.ts shadcn init http://127.0.0.1:<port>/r/base.json --yes --no-reinstall
+  bunx tsc --noEmit ; bunx vite build                    (in the consumer)
+  bun run.ts stop
+  zsh evidence.zsh > evidence.txt     (every section S0 to S8)
+  bunx tsc -p tsconfig.json           (the spike's own sources: clean)
+
+DOCS READ FIRST (ctx7 /websites/ui_shadcn) AND WHAT THE RUNS DID TO THEM
+  CONFIRMED  `include` entries are explicit registry.json paths; item file paths are
+             read relative to the file that declares the item; the built output is
+             flat (out/registry.json has no `include`).
+  CONFIRMED  `dependencies` accepts "name@version" (docs example "name@1.0.2").
+  CONFIRMED  `registry:base`, `registry:font`, `registry:file`, `registry:ui`,
+             `registry:style`, `registry:example` are accepted by validate and build.
+  CONFIRMED  `css` accepts `@import "..."` keys; the CLI writes them into the app's CSS.
+  CONFIRMED  `shadcn registry validate` exists and runs on source without a build.
+  CONFIRMED  docs: "Use ~ to refer to the root of the project". The plan read `~` as
+             the home directory, which is why the skill does not reach it.
+  NOT FOUND  in the pages read: a statement that registry:base is for init only. `add`
+             accepts it and treats it as a plain item.
+  NOT IN DOCS, MEASURED  the font `dependency` string is pasted into the CSS @import.
+
+STEP 4 - WHAT shadcn build DOES (src/registry.json -> out/)
+  out/base.json "dependencies":
+      "@kongmy-dev/sapphire-ui@3.0.0", "@fontsource-variable/inter@5.3.0", "clsx"
+  Versions kept verbatim. `clsx` stays bare although spikes/registry/package.json
+  lists "clsx": "2.1.1", and it stays bare when package.json sits in the build's cwd
+  (copied into src/ for one build, then removed).
+  out/base.json "type": "registry:base", "extends": "none", css and files[].target kept
+  as written; files[].path becomes "base/SKILL.md" (the chunk directory plus the path)
+  and each file gets a `content` string.
+  out/button.json files: components/button/button.tsx and components/button/button.css,
+  both "registry:ui". Neither button.examples.tsx nor button.test.tsx is in it.
+  out/registry.json is flat; the root `items` entry (probe-root-item) built with paths
+  base/SKILL.md and components/button/button.tsx.
+  validate: "Registry is valid. Checked 4 registry files and 16 items."
+  validate on the first layout (items using "../skill/SKILL.md"):
+      File path "../skill/SKILL.md" cannot use parent-directory traversal.
+      Keep item files inside the registry chunk directory.
+  A root-level `items` array beside `include` is accepted and may name any path below
+  the root (probe-root-item).
+
+STEP 5 - WHAT shadcn add @sapphire/base CHANGED (final run, evidence.txt S2)
+  git status --porcelain -uall after add base and add button:
+       M bun.lock
+       M package.json
+       M src/index.css
+      ?? .claude/skills/sapphire/SKILL.md
+      ?? src/components/ui/button.css
+      ?? src/components/ui/button.tsx
+  package.json (dependencies): + "@fontsource-variable/inter": "5.3.0",
+      + "@kongmy-dev/sapphire-ui": "3.0.0", + "clsx": "^2.1.1". The versioned names are
+      written exact; the bare name gets a caret range of whatever is latest. The tool
+      also re-sorted the keys ("@tailwindcss/vite" moved), so the diff is noisy.
+  bun.lock and node_modules: @kongmy-dev/sapphire-ui 3.0.0, @fontsource-variable/inter
+      5.3.0, clsx 2.1.1.
+  components.json: unchanged (0 diff lines).
+  src/index.css, before: `@import 'tailwindcss';`  After:
+      @import 'tailwindcss';
+      @import "@kongmy-dev/sapphire-ui/style.css";
+      @import "@fontsource-variable/inter";
+        :root {
+          --font-sans: 'Inter Variable', sans-serif;
+      }
+  The new @imports come after tailwindcss. With an app CSS that already had
+  `@import 'tailwindcss'; @import 'tw-animate-css';` they landed after tw-animate-css
+  and before the app's own rules (S7). Adding the base twice more (the second with
+  --overwrite) left one @import line and an unchanged file ("Skipped 1 file").
+  Fonts arrived: dist has seven inter-*-wght-normal.woff2 files, `font-face` appears 7
+  times in the built CSS.
+  Skill: <app>/.claude/skills/sapphire/SKILL.md, 165 bytes, same content as the source.
+  Nothing else was written: the temporary HOME held 0 files other than bun's own cache,
+  `~/.claude/skills` still lists only `synced`, and ~/.claude/skills/sapphire does not
+  exist.
+
+SKILL TARGET (S6, and the first run)
+  target "~/.claude/skills/sapphire/SKILL.md" -> <app>/.claude/skills/sapphire/SKILL.md
+  target "../spike-outside/SKILL.md"
+      We found an unsafe file path "../spike-outside/SKILL.md" in the registry item.
+      Installation aborted.        (exit 1, nothing written)
+  target "/spike-abs-target/SKILL.md"
+      We found an unsafe file path "/spike-abs-target/SKILL.md" in the registry item.
+      Installation aborted.        (exit 1, /spike-abs-target does not exist afterwards)
+  So an item cannot write outside the app by any route tried.
+
+FONTS (S3, S4, S4b, S5, and the first run)
+  Mechanism 1: `registry:font` item (font-inter), reached through the base's
+  `registryDependencies: ["@sapphire/font-inter"]` (probe-base-font-mechanism).
+    - `dependency` with a version ("@fontsource-variable/inter@5.3.0",
+      probe-font-versioned) installs the package exact, but the CSS gets
+          @import "@fontsource-variable/inter@5.3.0";
+      and vite build fails:
+          [@tailwindcss/vite:generate:build] Can't resolve
+          '@fontsource-variable/inter@5.3.0' in '<tmp>/app/src'
+    - `dependency` without a version works: "@fontsource-variable/inter": "^5.3.0".
+      If the base also lists the package with a version in its own `dependencies`, the
+      exact pin is what package.json gets ("5.3.0", S4).
+    - The mechanism also writes `@custom-variant dark (&:is(.dark *));`,
+      `@theme inline { --font-sans: ... }` and
+      `@layer base { html { @apply font-sans; } }`.
+    - Three font items in one base (Inter, Newsreader on --font-serif, Material
+      Symbols on --font-icons): one @import each, one --font-* line each, and
+          html { @apply font-sans font-serif; }
+      so the later font wins on <html>. The icon font got a --font-icons variable and
+      no @apply. Versions came out as ^5.3.0, ^5.3.0 and ^5.3.9.
+  Mechanism 2: explicit (the `base` item): versioned names in `dependencies`, `css` keys
+  for the @import lines and a `:root` variable. Result above: exact pins, no extra
+  rules. Using `cssVars: { theme: {...} }` instead (probe-base-css-vars) gives
+  `@theme inline { --font-sans }` plus the injected `@custom-variant dark
+  (&:is(.dark *))` (S4b); the `css` field with an `@theme` key and a custom property
+  inside it failed in the first run:
+      update-css: <css input>:1:7: Unknown word 'Inter Variable'
+      Error parsing rule content: --font-sans 'Inter Variable', sans-serif
+  The `:root` form built (vite build "built in 371ms") and injected nothing else.
+
+STEP 6 - BUTTON LANDING AND THE CONSUMER (S2)
+  components/button/button.tsx -> src/components/ui/button.tsx
+  components/button/button.css -> src/components/ui/button.css   (type registry:ui)
+  The path prefix components/button/ is dropped; the file name is kept. button.tsx's
+  `import './button.css'` resolves; the built CSS contains `sp-button` twice.
+  Not vendored: button.examples.tsx and button.test.tsx, because the item does not list
+  them. `find src` after the adds: button.css, button.tsx, index.css, main.tsx,
+  vite-env.d.ts (the last two are the scaffold's).
+  If the item does list them (probe-example): registry:example ->
+  src/components/button/button.examples.tsx (the source path under src, not ui/);
+  registry:file with target "@ui/button.test.tsx" -> src/components/ui/button.test.tsx.
+  A CSS file typed registry:style -> src/components/button/button.css (source path).
+  A CSS file typed registry:file with target "@ui/probe-css-file.css" ->
+  src/components/ui/probe-css-file.css. Inline `css` rules (probe-inline-css) are
+  written into src/index.css instead of a file.
+  bunx tsc --noEmit: no output (clean). bunx vite build: "built in 345ms",
+  index CSS 142.51 kB, 24.59 kB gzip (includes the 3.0.0 stylesheet).
+  Two things the first scaffold lacked, found by the first failing run:
+      src/components/ui/button.tsx(2,8): error TS2882: Cannot find module or type
+      declarations for side-effect import of './button.css'.
+      [vite]: Rollup failed to resolve import "@/components/ui/button" from .../main.tsx
+  Fixed in the scaffold by src/vite-env.d.ts (`/// <reference types="vite/client" />`)
+  and a `resolve.alias` for `@` in vite.config.ts, which any Vite shadcn app has.
+
+ADD VERSUS INIT (S8, and the first run)
+  `add @sapphire/base`: a registry:base item is installed like any item; components.json
+  is not touched; the `extends` and `config` fields are not applied.
+  `init @sapphire/base` with components.json present and no --force: prints
+      A components.json file already exists. Would you like to overwrite it? (y/N)
+  and exits 0 having changed nothing (stdin closed). With --force the next prompt is
+  "re-install existing UI components?" and the same silent exit 0; --no-reinstall gets
+  past it.
+  `init --force --no-reinstall @sapphire/base` (with `"extends": "none"`): creates only
+  .claude/skills/sapphire/SKILL.md, edits package.json (+ inter 5.3.0, + sapphire-ui
+  3.0.0, + clsx ^2.1.1), src/index.css (three lines as above) and components.json:
+      + "prefix": ""   + "iconLibrary": "lucide"   + "rtl": false   (and "ui" moved)
+  The `registries` map survives.
+  The same init against a base WITHOUT `extends: none` (first run, base then had no
+  `extends`) also added: class-variance-authority ^0.7.1, cn ^0.5.0, lucide-react
+  ^1.59.0, radix-ui ^1.8.1, shadcn ^4.22.0, tw-animate-css ^1.4.0, src/lib/utils.ts,
+  `@import "tw-animate-css"; @import "shadcn/tailwind.css";` and a 129-line index.css
+  with 62 oklch values. Not wanted.
+  `init <URL>/r/base.json` in an app with no components.json: works, and writes
+  `"registries": {}`, so `@sapphire/<name>` still has to be mapped afterwards.
+  The earlier base, which had `registryDependencies: ["@sapphire/font-inter"]`, failed
+  the same call: Unknown registry "@sapphire". Make sure it is defined under
+  "registries" in your components.json or package.json file. The final `base` has no
+  registryDependencies and works.
+
+MATRIX
+  question                                              result
+  versioned dependency survives shadcn build            yes, verbatim
+  unversioned dependency gets a version at build        no (also not from package.json)
+  unversioned dependency gets a version at add          yes, ^latest (clsx ^2.1.1)
+  versioned dependency installs at that version         yes, exact (3.0.0, 5.3.0)
+  base adds the package                                 yes
+  base adds @import to the CSS entry                    yes, after the last @import
+  repeat add keeps the CSS file stable                  yes
+  base brings the fonts                                 yes, with the conditions above
+  skill to ~/.claude/skills                             no: project root only
+  skill outside the app                                 refused (.. and absolute)
+  validate accepts the items                            yes
+  validate accepts "../" in item file paths             no
+  button lands at src/components/ui/button.tsx          yes
+  button.css lands beside it                            yes
+  examples and tests vendored when unlisted             no
+  consumer typechecks and builds                        yes (tsc clean, vite built)
+
+NOTES
+  Measured
+    - Everything above, from evidence.txt unless it says "first run". The first-run
+      outputs (the `..` validation error, the TS2882 and alias errors, the `@theme` css
+      parse error, init without `extends: none`, the Unknown registry error) were
+      pasted from that run's output and not repeated in the final transcript, because
+      the source was changed to remove their cause.
+    - The 3.0.0 stylesheet builds under Tailwind 4 and Vite 7 with no peer package
+      installed: vite built 29 modules and tsc was clean.
+  Inferred
+    - A project-level .claude/skills/sapphire/SKILL.md is a place Claude Code reads
+      skills from. Not run here.
+    - Bare names in registryDependencies resolve against the default registry; the
+      existing scripts/build-registry.ts says so and the Unknown registry error is
+      consistent with it. Not run with a bare name.
+    - The `:root { --font-sans }` the base writes would override the stylesheet's own
+      --font-sans only if it comes later in the cascade and the stylesheet declares
+      it in the same layer. The 3.0.0 stylesheet sets --font-sans to "Source Sans 3",
+      not Inter, so the real base must name Source Sans 3 Variable, and the font
+      family names that Fontsource declares carry the "Variable" suffix.
+  Unverified
+    - `shadcn registry add @sapphire=<url>` (the command exists; --help was read, it
+      was not run) as the one-time line that maps the namespace.
+    - Items with nested folders, or two files of one item with the same file name.
+    - The real fonts (Source Sans 3, Newsreader, JetBrains Mono, Material Symbols) and
+      the real Sapphire components; the button is a stand-in.
+    - A consumer whose package manager is not Bun, and a monorepo target.
+    - Whether `add` keeps a hand-edited SKILL.md (an unchanged one is skipped).
+    - Upgrade behaviour: add of a base with a newer pinned version over an old one.

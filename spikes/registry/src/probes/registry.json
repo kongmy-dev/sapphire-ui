@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "probe-parent",
+      "type": "registry:file",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "type": "registry:file",
+          "target": "../spike-outside/SKILL.md"
+        }
+      ]
+    },
+    {
+      "name": "probe-abs",
+      "type": "registry:file",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "type": "registry:file",
+          "target": "/spike-abs-target/SKILL.md"
+        }
+      ]
+    }
+  ]
+}

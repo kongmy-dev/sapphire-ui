@@ -1,0 +1,135 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "base",
+      "type": "registry:base",
+      "extends": "none",
+      "title": "Sapphire base",
+      "description": "Package, stylesheet import, font and consumer skill.",
+      "dependencies": [
+        "@kongmy-dev/sapphire-ui@3.0.0",
+        "@fontsource-variable/inter@5.3.0",
+        "clsx"
+      ],
+      "css": {
+        "@import \"@kongmy-dev/sapphire-ui/style.css\"": {},
+        "@import \"@fontsource-variable/inter\"": {},
+        ":root": {
+          "--font-sans": "'Inter Variable', sans-serif"
+        }
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/sapphire/SKILL.md"
+        }
+      ]
+    },
+    {
+      "name": "probe-base-css-vars",
+      "type": "registry:base",
+      "extends": "none",
+      "title": "Sapphire base",
+      "description": "Package, stylesheet import, font and consumer skill.",
+      "dependencies": [
+        "@kongmy-dev/sapphire-ui@3.0.0",
+        "@fontsource-variable/inter@5.3.0",
+        "clsx"
+      ],
+      "css": {
+        "@import \"@kongmy-dev/sapphire-ui/style.css\"": {},
+        "@import \"@fontsource-variable/inter\"": {}
+      },
+      "cssVars": {
+        "theme": {
+          "font-sans": "'Inter Variable', sans-serif"
+        }
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/sapphire/SKILL.md"
+        }
+      ]
+    },
+    {
+      "name": "probe-base-font-mechanism",
+      "type": "registry:base",
+      "extends": "none",
+      "dependencies": [
+        "@kongmy-dev/sapphire-ui@3.0.0",
+        "@fontsource-variable/inter@5.3.0"
+      ],
+      "registryDependencies": ["@sapphire/font-inter"],
+      "css": {
+        "@import \"@kongmy-dev/sapphire-ui/style.css\"": {}
+      }
+    },
+    {
+      "name": "font-inter",
+      "type": "registry:font",
+      "title": "Inter",
+      "description": "Inter variable font through the shadcn font mechanism.",
+      "font": {
+        "family": "'Inter Variable', sans-serif",
+        "provider": "google",
+        "import": "Inter",
+        "variable": "--font-sans",
+        "subsets": ["latin"],
+        "dependency": "@fontsource-variable/inter"
+      }
+    },
+    {
+      "name": "probe-font-versioned",
+      "type": "registry:font",
+      "font": {
+        "family": "'Inter Variable', sans-serif",
+        "provider": "google",
+        "import": "Inter",
+        "variable": "--font-sans",
+        "subsets": ["latin"],
+        "dependency": "@fontsource-variable/inter@5.3.0"
+      }
+    },
+    {
+      "name": "probe-font-serif",
+      "type": "registry:font",
+      "font": {
+        "family": "'Newsreader Variable', serif",
+        "provider": "google",
+        "import": "Newsreader",
+        "variable": "--font-serif",
+        "subsets": ["latin"],
+        "dependency": "@fontsource-variable/newsreader"
+      }
+    },
+    {
+      "name": "probe-font-icons",
+      "type": "registry:font",
+      "font": {
+        "family": "'Material Symbols Outlined Variable', sans-serif",
+        "provider": "google",
+        "import": "Material_Symbols_Outlined",
+        "variable": "--font-icons",
+        "dependency": "@fontsource-variable/material-symbols-outlined"
+      }
+    },
+    {
+      "name": "probe-fonts-all",
+      "type": "registry:base",
+      "extends": "none",
+      "dependencies": ["@kongmy-dev/sapphire-ui@3.0.0"],
+      "registryDependencies": [
+        "@sapphire/font-inter",
+        "@sapphire/probe-font-serif",
+        "@sapphire/probe-font-icons"
+      ],
+      "css": {
+        "@import \"@kongmy-dev/sapphire-ui/style.css\"": {}
+      }
+    }
+  ]
+}

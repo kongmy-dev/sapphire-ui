@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "sapphire-spike",
+  "homepage": "http://127.0.0.1",
+  "include": [
+    "base/registry.json",
+    "components/button/registry.json",
+    "probes/registry.json"
+  ],
+  "items": [
+    {
+      "name": "probe-root-item",
+      "type": "registry:file",
+      "files": [
+        {
+          "path": "base/SKILL.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/sapphire/SKILL.md"
+        },
+        {
+          "path": "components/button/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}

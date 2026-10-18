@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Stand-in button that imports its own stylesheet.",
+      "files": [
+        {
+          "path": "button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "button.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "probe-css-file",
+      "type": "registry:file",
+      "files": [
+        {
+          "path": "button.css",
+          "type": "registry:file",
+          "target": "@ui/probe-css-file.css"
+        }
+      ]
+    },
+    {
+      "name": "probe-css-style",
+      "type": "registry:style",
+      "files": [
+        {
+          "path": "button.css",
+          "type": "registry:style"
+        }
+      ]
+    },
+    {
+      "name": "probe-example",
+      "type": "registry:ui",
+      "files": [
+        {
+          "path": "button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "button.examples.tsx",
+          "type": "registry:example"
+        },
+        {
+          "path": "button.test.tsx",
+          "type": "registry:file",
+          "target": "@ui/button.test.tsx"
+        }
+      ]
+    },
+    {
+      "name": "probe-inline-css",
+      "type": "registry:ui",
+      "files": [
+        {
+          "path": "button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "css": {
+        "@layer components": {
+          ".sp-button": {
+            "padding": "0.5rem 1rem"
+          }
+        }
+      }
+    }
+  ]
+}
