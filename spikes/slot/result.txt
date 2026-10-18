@@ -1,56 +1,523 @@
 EXPERIMENT 4 - asChild without radix-ui (spikes/slot)
 
-Question: can asChild work without radix-ui, so that button, badge and card
-import no Radix?
+Question: can asChild work without the radix-ui package, so that Button, Badge
+and Card import no Radix at all? Does a small slot written in lib/slot.tsx
+(React 19, ref as a prop) behave the same as Radix's Slot on every case Radix's
+own slot tests cover, and what does it cost in bytes?
 
-STATUS: NOT RUN. The session was stopped on request before any install, code
-or test for this experiment.
-VERDICT: none. There is no evidence for or against.
+VERDICT: YES-IF the one Slottable site (AdminLayout's sidebar link) is rewritten
+to clone its child instead of using Slottable (shown identical in 8 prop cases
+on both slots), and the plan's server-rendering rationale is replaced. See
+"CONTRADICTS THE PLAN" below. Everything is MEASURED unless it is labelled
+inferred or unverified; gaps are under NOT RUN.
 
-MEASURED (everything that exists)
-  Current versions, from `bun pm view <pkg> version` on 2026-10-17:
-    react 19.3.1, react-dom 19.3.1, radix-ui 1.8.1,
-    @happy-dom/global-registrator 21.0.3, @testing-library/react 16.3.3,
-    @testing-library/dom 10.4.2, @testing-library/user-event 14.6.8
-  These seven were installed together and ran under bun 1.4.3 in
-  spikes/happy-dom-radix, so they resolve together.
-  `grep -rhoE "@radix-ui/react-[a-z-]+" src registry | sort | uniq -c`
-    reports 4 occurrences of @radix-ui/react-slot across src and registry.
-  Root package.json (read): @radix-ui/react-slot is a peerDependency (^1.0.0)
-    and a devDependency (^1.5.0). Dropping it from the components would also be
-    a peer-dependency change for consumers (inferred).
+SUMMARY (numbers pasted from the runs in COMMANDS RUN)
+  Radix's own slot test file: 35 active tests (37 minus 2 under describe.skip).
+    20 do not touch Slottable. Both slots: 20 of 20 pass.
+    15 are about Slottable. Radix: 15 of 15 pass. lib/slot: not implemented.
+  Added by this spike: 45 cases run once per slot (45/45 on each), plus 14
+    single comparisons that run both slots inside one test (14/14).
+  Differential, every slot/child pair of 240 prop bags = 57600 pairs: merged
+    props and rendered markup identical (a null or missing ref counts as equal;
+    DIFFERENCES 1). Handler order, arguments and return value identical in all
+    9 slot/child states for 3 handler names and for 1 name that only looks like
+    one ("only").
+  Whole suite: 159 pass, 0 fail, 415 expect() calls, 2.52 s; 10 reruns of the
+    whole suite (--rerun-each=10) gave 1590 pass, 0 fail.
+  Sensitivity: 15 deliberate breakages of lib/slot.tsx, all 15 caught by the
+    suite; Radix's ported tests alone catch only 8 of the 15.
+  Bytes (bun build --minify, react external): lib/slot 1447 raw / 790 gzip -9,
+    Radix Slot module 3295 raw / 1470 gzip -9.
+  Real React Server render (react-server condition): Button asChild and Badge
+    asChild render through both slots; payloads differ only by Radix's extra
+    "ref":null.
 
-DOCUMENTATION CLAIMS, UNVERIFIED
-  Source: a docs excerpt for @radix-ui/react-slot fetched with ctx7. The
-  installed source and Radix's own tests were NOT read, so none of this is
-  confirmed:
-    on* handlers present on both sides: the child's handler runs first and its
-      return value is returned, then the slot's handler runs
-    style: merged, child wins per key
-    className: joined with a space, slot first
-    aria-describedby: ids concatenated and de-duplicated (not in the brief's
-      list of merge rules)
-    ref: composed; not passed to a Fragment child
-    lazy children are unwrapped; falsy children render nothing; truthy children
-      that are not a single element throw
+ENVIRONMENT (measured)
+  bun 1.4.3, Darwin arm64
+  react 19.3.1, react-dom 19.3.1, radix-ui 1.8.1
+  @radix-ui/react-slot 1.5.0 (what radix-ui 1.8.1 resolves; also added as an
+    exact direct dependency so the tests import it by name),
+    @radix-ui/react-compose-refs 1.1.5
+  @happy-dom/global-registrator 21.0.3 (pulls happy-dom 21.0.3)
+  @testing-library/react 16.3.3, @testing-library/dom 10.4.2,
+  @testing-library/user-event 14.6.8 (installed with the sibling's set; unused)
+  typescript 6.0.3, @types/react 19.2.17, @types/react-dom 19.2.3,
+  @types/bun 1.4.3, @biomejs/biome 2.5.3
+  react-server-dom-webpack 19.3.1 (only for the server-render check)
+  Installed with `bun add --exact --ignore-scripts`. Versions of the first seven
+  are the sibling spike's pins (spikes/happy-dom-radix).
+
+SETUP
+  Same as the sibling spike: bunfig.toml preloads ./happydom.ts (registers
+  happy-dom) and then ./testing-library.ts (afterEach cleanup), as two separate
+  files so the registration runs before Testing Library is imported.
+  tsconfig.json is the project's typescript-skill config (strict,
+  noUncheckedIndexedAccess, exactOptionalPropertyTypes, erasableSyntaxOnly...).
+
+FILES
+  lib/slot.tsx                   the slot under test (132 lines)
+  impls.ts                       the two slots behind one type
+  flight.ts                      Flight-style lazy reference fixture
+  fixtures.tsx                   Button, Badge, icon button, sidebar link
+                                 fixtures; Radix-Slottable and clone versions
+  slot.test.tsx                  group A: 20 upstream cases x 2 slots
+  slottable.test.tsx             group B: 15 upstream Slottable cases, Radix only
+  composition.test.tsx           clone-instead-of-Slottable cases, sidebar link
+  extras.test.tsx                refs, Button/Badge asChild, non-element
+                                 children, server markup
+  differential.test.tsx          57600-pair prop comparison, handler states
+  matrix.ts                      runs bun test and prints the groups above
+  sabotage.ts                    the 15 breakages
+  rsc.tsx, react-server-dom-webpack.d.ts   real React Server render check
+  size/measure.sh, size/*.ts     the byte measurement (size/out is ignored)
+  package.json, bun.lock, bunfig.toml, happydom.ts, testing-library.ts,
+  tsconfig.json                  setup; .gitignore keeps node_modules/ out
+
+SOURCE OF RADIX'S TESTS
+  Installed @radix-ui/react-slot 1.5.0 ships only dist/ and README.md ("files"
+  in its package.json), so the test file is not in node_modules.
+  The radix-ui/primitives repository has no tag for the package and no
+  releases (`gh api` tags returned one tag, "1.6.7"; matching-refs for
+  tags/@radix-ui/react-slot returned 0; releases returned none). So the commit
+  was found from history instead:
+    commit e46b65900b0c8243dad96dae0f1d44321fa1ff72 "New release (#4193)",
+    2026-10-12; its packages/react/slot/package.json says "version": "1.5.0".
+    The two commits before it that touched that file (4e8b0db, 2026-10-08, and
+    d5767dc, 2026-10-05) say 1.4.0.
+  Test file URL (blob sha 26b10c910b3a0cc7d5f2918839ce778f41e58620, 24671 bytes,
+  782 lines; the same blob is on main today):
+    https://github.com/radix-ui/primitives/blob/e46b65900b0c8243dad96dae0f1d44321fa1ff72/packages/react/slot/src/slot.test.tsx
+  The slot.tsx at that commit (288 lines) was read side by side with the
+  installed dist/index.mjs; same logic (inferred equal, not machine-diffed).
+  The test file uses vitest, jest-dom matchers and snapshots. Port: bun:test
+  mock()/spyOn(), plain DOM assertions, and the snapshots written as explicit
+  innerHTML strings (checked by passing against Radix's own Slot).
+
+STEP 1 - DOCUMENTED CLAIMS, CHECKED AGAINST THE INSTALLED SOURCE
+  File: node_modules/@radix-ui/react-slot/dist/index.mjs (line numbers are its)
+  CONFIRMED  handlers (mergeProps, lines 83-93): both sides present -> the
+             child's handler runs first, its return value is returned, then the
+             slot's runs. Slot-only or child-undefined -> the slot's handler.
+  CONFIRMED  style (line 94-95): {...slot, ...child}, child wins per key.
+  CONFIRMED  className (96-97): [slot, child].filter(Boolean).join(" "), slot
+             first. Measured: a child with className="" or undefined and no
+             slot className still gets class="" in the markup (both slots).
+  CONFIRMED  aria-describedby (98-99, concatAriaDescribedby at 140): child ids
+             first, then slot ids; trimmed, split on whitespace, de-duplicated
+             with a Set; undefined (attribute omitted) when no ids are left.
+  CONFIRMED  ref (lines 41, 51-52): the clone gets the composed ref
+             useComposedRefs(forwardedRef, childRef) when a forwarded ref
+             exists, otherwise the child's own ref again; never when the child
+             is a Fragment. useComposedRefs is useCallback, so the composed
+             ref is stable. composeRefs returns a cleanup function only if one
+             of the refs returned one; otherwise React calls it with null.
+  CONFIRMED  lazy children (18-22, 132-139): a loop of use(payload) until the
+             node is no longer a lazy reference, only when typeof use ===
+             "function". A lazy reference is $$typeof === Symbol.for("react.lazy")
+             with a thenable _payload. A React.lazy() component used as the
+             element TYPE needs no unwrapping at all (that upstream test passes
+             through plain cloning).
+  REFUTED IN PART  "falsy children render nothing" (lines 43-48): null,
+             undefined, false and "" render nothing, but the number 0 THROWS.
+  CONFIRMED  non-element children throw (line 36 and 151-152): a string, a
+             number, several elements, and (measured) an array holding one
+             element all throw "Slot failed to slot onto its children. Expected
+             a single React element child or `Slottable`."
+  CONFIRMED  Slottable (61-66, 119-120): a function component carrying
+             __radixId === Symbol.for("radix.slottable"), in two forms (siblings
+             and render-prop with a child prop), each with its own error.
+  NEW (not in the claims)  line 52 sets ref on the clone even when nothing has a
+             ref: a function-component child receives ref: null. lib/slot leaves
+             the key out (see DIFFERENCES).
+
+lib/slot.tsx
+  132 lines, 3793 bytes. Radix's slot.tsx is 288 lines, 10587 bytes, plus
+  react-compose-refs. Plain function, ref read from props (React 19), no
+  forwardRef. Exports one name, Slot. Imports only react.
+  tsc (strict) passes; biome check --error-on-warnings reports no error or
+  warning; grep for `as`, `any`, non-null `!`, `@ts-` and comments in the file
+  finds nothing. Type-level claims that are not checked at runtime:
+    isValidElement<ElementProps>(children): claims props is Record<string,
+      unknown>.
+    isLazyReference: its predicate claims _payload is PromiseLike<ReactNode>
+      but only checks that _payload has a `then`; the resolved type is not
+      verified.
+  The only cast in the spike is flight.ts line 35 (`reference as unknown as
+  ReactNode`): a test fixture that builds a Flight-style lazy reference object,
+  which React's types do not model, so no typed construction exists.
+
+DIFFERENCES FROM RADIX'S SLOT (everything measured unless labelled)
+  1. Radix gives a function-component child ref: null when no ref is involved;
+     lib/slot leaves the key out. Visible in the server payload ("ref":null).
+     Test: differential > "without any ref...". Harmless for DOM elements.
+  2. No Slottable (see below).
+  3. Error text omits "or `Slottable`".
+  4. React 19 only: ref is read from props and `use` is imported statically.
+     Radix also reads element.ref and guards on typeof use. The project's peer
+     range on this branch is react ^19.0.0 (package.json line 515), which has
+     both.
+  5. A handler value that is not a function (a string, say) is not composed;
+     Radix would try to call it. Inferred from reading; not tested.
+  6. The redundant Children.count(children) === 1 test is dropped. Inferred
+     redundant (a valid element always counts 1); the single-element-array and
+     two-element cases both throw in both slots (measured).
+
+SLOTTABLE ANSWER
+  lib/slot has no Slottable, and none is needed.
+  - Only one place uses it: src/components/ui/AdminLayout.tsx imports it on
+    line 1 and uses it once at line 270 (grep over src and registry; Button.tsx,
+    Badge.tsx and registry/blocks/sidebar.tsx import only Slot).
+  - There the Slottable wraps `newChild`, which is cloneElement(Children.only(
+    children), {children: inner}) - always one plain element. Slottable's
+    render-prop form, lazy unwrapping and foreign-symbol paths are unreachable
+    (inferred from reading lines 224-270).
+  - Without Slottable the component clones once more and gives Slot that single
+    element: cloneElement(child, undefined, icon, label, badge). Tested with a
+    fixture that mirrors AdminLayout lines 215-275 (fixtures.tsx; the real file
+    is NOT imported, because its clsx/tailwind-merge helper is not installed
+    here): 8 prop cases (plain, icon, icon+active, icon+badge, badge only,
+    collapsed, extra class, everything) render identical static markup to the
+    Slottable version on BOTH slots, a click runs the child handler before the
+    link handler, and the ref receives the anchor. That is 9 tests per slot, 18
+    in all.
+  - The 7 upstream icon-button snapshot/lazy cases are rebuilt the same way and
+    pass on both slots (group C, "Slottable cases rebuilt by cloning the child").
+  - What a Slottable would cost: not measured. Not built.
+
+CONTRADICTS THE PLAN
+  Plan text: "a component without behaviour (button, card, badge, alert...)
+  imports no Radix, so it renders on a server without hydration".
+  - Measured: @radix-ui/react-slot and @radix-ui/react-compose-refs have no
+    "use client" directive; react-dialog, react-primitive, react-separator,
+    react-label and react-avatar do (first 200 bytes of each dist/index.mjs).
+  - Measured: Button asChild and Badge asChild rendered through Radix's own Slot
+    in a real React Server render (react-server-dom-webpack, react-server
+    condition, NODE_ENV=production) and produced normal element payloads. So
+    Button and Badge are already server-renderable today; importing Slot is not
+    what blocks that. The reasons that hold for lib/slot are: no
+    @radix-ui/react-slot peer dependency, and bytes (below) - only for an app
+    that uses no other Radix primitive, because react-dialog, tooltip, popover
+    and primitive all list @radix-ui/react-slot in their dependencies (measured).
+  - Measured: Card, Alert, Skeleton and Spinner already import no Radix
+    (grep -c radix = 0 in each). Card has no asChild at all.
+  - Measured: Avatar and Separator import Radix primitives that DO carry "use
+    client"; they, not Button or Badge, are the "presentational" components the
+    sentence would be false for.
+  - Measured: no file under src or registry has a "use client" directive.
+  - lib/slot uses use and useMemo; the React server build exports both
+    (react.react-server.development.js lines 862 and 874), and the Flight
+    render above ran lib/slot as a server component.
+  Also relevant to the plan: registry/blocks/sidebar.tsx has 5 `asChild ? Slot`
+  sites and imports @radix-ui/react-slot. Registry items must be self-contained,
+  so a lib/slot replacement there would have to ship as a registry file. Not
+  tried.
+
+BYTES (size/measure.sh: bun build --minify --target=browser --format=esm
+  --external react --external react-dom; gzip -9)
+  Each module is one line re-exporting the slot as Button.
+
+  empty raw=32 gzip9=61
+  lib-button raw=1447 gzip9=790
+  radix-button raw=3295 gzip9=1470
+  (empty = a module exporting null, to show the fixed cost of a bundle.)
+  Difference radix - lib: 3295 - 1447 = 1848 bytes raw, 1470 - 790 = 680 bytes
+  gzip -9 (arithmetic on the lines above).
+
+  Proof that the lib/slot bundle holds no radix-ui code (metafile inputs, and
+  the bundle text searched; both bundles import only "react"):
+  == lib-button inputs:
+  size/lib-button.ts
+  lib/slot.tsx
+  occurrences of 'radix' (case-insensitive) in bundle text: 0
+  import specifiers in bundle:    1 from"react" 
+  == radix-button inputs:
+  size/radix-button.ts
+  node_modules/@radix-ui/react-slot/dist/index.mjs
+  node_modules/@radix-ui/react-compose-refs/dist/index.mjs
+  occurrences of 'radix' (case-insensitive) in bundle text: 4
+  import specifiers in bundle:    2 from"react" 
+  The lib bundle's whole text is in size/out/lib-button.js after running
+  size/measure.sh. Its only import is react (cloneElement, Fragment,
+  isValidElement, use, useMemo).
+  The Radix module pulls in two files: react-slot and react-compose-refs.
+
+SERVER RENDER (rsc.tsx; NODE_ENV=production bun --conditions react-server)
+  Renders a div holding Button asChild (ghost variant, className, an anchor
+  child with its own class) and Badge asChild (className, style on both sides)
+  as React Server Components, once per slot. Output:
+  --- radix
+  0:["$","div",null,{"children":[["$","a",null,{"className":"inline-flex gap-2 bg-transparent c l","href":"/docs","children":"Docs","disabled":"$undefined","aria-busy":"$undefined","ref":null}],["$","a",null,{"href":"/s","style":{"color":"red","width":"1px"},"children":"Live","className":"badge b","ref":null}]]}]
+
+  --- lib
+  0:["$","div",null,{"children":[["$","a",null,{"className":"inline-flex gap-2 bg-transparent c l","href":"/docs","children":"Docs","disabled":"$undefined","aria-busy":"$undefined"}],["$","a",null,{"href":"/s","style":{"color":"red","width":"1px"},"children":"Live","className":"badge b"}]]}]
+
+  identical payloads: false
+  identical payloads once radix's "ref":null is dropped: true
+  Reading: identical apart from "ref":null on both elements, which only Radix's
+  slot adds.
+
+MATRIX (bun run matrix.ts; radix = Radix's Slot, lib = lib/slot.tsx; n/a = the
+  case needs Slottable, which lib/slot does not implement)
+  A: the 20 upstream cases that do not use Slottable. B: the 15 that do.
+  C: cases written for this spike, run once per slot. D: single tests that run
+  both slots inside and compare them.
+  Cases where the two slots differ: none of the rows below fails. The one
+  measured difference (ref: null, DIFFERENCES 1) is pinned by the D row
+  "without any ref...". The other differences are by reading, not by a test.
+  A. upstream cases, run against both slots: 20 rows, radix pass 20, lib pass 20
+  radix lib   case
+  PASS  PASS  given a slotted Trigger > with onClick on itself > should call the onClick passed to the Trigger
+  PASS  PASS  given a slotted Trigger > with onClick on the child > should call the child's onClick
+  PASS  PASS  given a slotted Trigger > with onClick on itself AND the child > should call the Trigger's onClick
+  PASS  PASS  given a slotted Trigger > with onClick on itself AND the child > should call the child's onClick
+  PASS  PASS  given a slotted Trigger > with onClick on itself AND undefined onClick on the child > should call the Trigger's onClick
+  PASS  PASS  given a slotted Trigger > with undefined onClick on itself AND onClick on the child > should call the child's onClick
+  PASS  PASS  given a Slot with React lazy components > with a lazy component as child > should render the lazy component correctly
+  PASS  PASS  given a Slot with React Flight lazy references > should unwrap a lazy reference that resolves to an element
+  PASS  PASS  given a Slot with React Flight lazy references > should unwrap a lazy reference that resolves to another lazy reference
+  PASS  PASS  Slot prop and ref merging (single element child) > merges className, forwards unknown props, and composes onClick (child first, then slot)
+  PASS  PASS  Slot prop and ref merging (single element child) > merges, normalizes, and deduplicates aria-describedby with the child ids first
+  PASS  PASS  Slot prop and ref merging (single element child) > composes the Slot ref and the child ref onto the same node
+  PASS  PASS  Slot with non-mergeable children > renders nothing and does not throw for null children
+  PASS  PASS  Slot with non-mergeable children > renders nothing and does not throw for undefined children
+  PASS  PASS  Slot with non-mergeable children > renders nothing and does not throw for false (e.g. a falsy `&&` expression) children
+  PASS  PASS  Slot with non-mergeable children > renders an empty Slot without throwing
+  PASS  PASS  Slot with non-mergeable children > throws a descriptive error when given multiple element children
+  PASS  PASS  Slot with non-mergeable children > throws a descriptive error for a single non-element child
+  PASS  PASS  Slot.Root ref stability > does not cause an infinite render loop when attaching the ref triggers a render
+  PASS  PASS  Slot.Root ref stability > passes a single stable composed ref to the child across re-renders
+
+  B. upstream Slottable cases, radix only: 15 rows, radix pass 15, lib pass 0
+  radix lib   case
+  PASS  n/a   given a Button with Slottable > without asChild: renders a button with icon on the left/right
+  PASS  n/a   given a Button with Slottable > with asChild: renders a link with icon on the left/right
+  PASS  n/a   given a Button with Slottable nesting > without asChild: renders a button with a span around its children
+  PASS  n/a   given a Button with Slottable nesting > without asChild: renders icons and a span around its children
+  PASS  n/a   given a Button with Slottable nesting > with asChild: renders a link with a span around its children
+  PASS  n/a   given a Button with Slottable nesting > with asChild: renders icons and a span around its children
+  PASS  n/a   given a Slot with React lazy components > with a lazy component in Button with Slottable: renders a lazy link with icons
+  PASS  n/a   Slottable with a Flight lazy reference > should unwrap a nested lazy reference reached through Slottable
+  PASS  n/a   Slot with non-mergeable children > throws a Slottable error when a Slottable wraps multiple elements
+  PASS  n/a   Slot with non-mergeable children > throws a Slottable error when a render-prop Slottable child is not an element
+  PASS  n/a   Slot with non-mergeable children > throws a Slottable error when a Slottable wraps a non-element child
+  PASS  n/a   Slottable identifier interoperability (Symbol.for) > recognizes a foreign Slottable marked with the shared symbol
+  PASS  n/a   Slottable (siblings) merges Slot props onto the slotted element > merges className/handlers onto the slotted element while keeping siblings
+  PASS  n/a   nested (render-prop) Slottable > merges Slot props onto the rendered child and wraps the original children
+  PASS  n/a   nested (render-prop) Slottable > works under Suspense when the child element is lazy
+
+  C. added cases, run once per slot: 45 rows, radix pass 45, lib pass 45
+  radix lib   case
+  PASS  PASS  Slottable cases rebuilt by cloning the child > button with icons
+  PASS  PASS  Slottable cases rebuilt by cloning the child > link with icons
+  PASS  PASS  Slottable cases rebuilt by cloning the child > nested: button with a span around its children
+  PASS  PASS  Slottable cases rebuilt by cloning the child > nested: button with icons and a span around its children
+  PASS  PASS  Slottable cases rebuilt by cloning the child > nested: link with a span around its children
+  PASS  PASS  Slottable cases rebuilt by cloning the child > nested: link with icons and a span around its children
+  PASS  PASS  Slottable cases rebuilt by cloning the child > lazy link with icons
+  PASS  PASS  sidebar link (asChild branch) without Slottable matches the Slottable version > static markup is identical: plain
+  PASS  PASS  sidebar link (asChild branch) without Slottable matches the Slottable version > static markup is identical: icon
+  PASS  PASS  sidebar link (asChild branch) without Slottable matches the Slottable version > static markup is identical: icon active
+  PASS  PASS  sidebar link (asChild branch) without Slottable matches the Slottable version > static markup is identical: icon badge
+  PASS  PASS  sidebar link (asChild branch) without Slottable matches the Slottable version > static markup is identical: badge only
+  PASS  PASS  sidebar link (asChild branch) without Slottable matches the Slottable version > static markup is identical: collapsed with icon and badge
+  PASS  PASS  sidebar link (asChild branch) without Slottable matches the Slottable version > static markup is identical: extra class
+  PASS  PASS  sidebar link (asChild branch) without Slottable matches the Slottable version > static markup is identical: everything
+  PASS  PASS  sidebar link (asChild branch) without Slottable matches the Slottable version > click handlers run child first, then link; ref receives the anchor
+  PASS  PASS  refs > slot ref none, child ref none: both get the node, then release it
+  PASS  PASS  refs > slot ref none, child ref callback: both get the node, then release it
+  PASS  PASS  refs > slot ref none, child ref object: both get the node, then release it
+  PASS  PASS  refs > slot ref none, child ref cleanup: both get the node, then release it
+  PASS  PASS  refs > slot ref callback, child ref none: both get the node, then release it
+  PASS  PASS  refs > slot ref callback, child ref callback: both get the node, then release it
+  PASS  PASS  refs > slot ref callback, child ref object: both get the node, then release it
+  PASS  PASS  refs > slot ref callback, child ref cleanup: both get the node, then release it
+  PASS  PASS  refs > slot ref object, child ref none: both get the node, then release it
+  PASS  PASS  refs > slot ref object, child ref callback: both get the node, then release it
+  PASS  PASS  refs > slot ref object, child ref object: both get the node, then release it
+  PASS  PASS  refs > slot ref object, child ref cleanup: both get the node, then release it
+  PASS  PASS  refs > slot ref cleanup, child ref none: both get the node, then release it
+  PASS  PASS  refs > slot ref cleanup, child ref callback: both get the node, then release it
+  PASS  PASS  refs > slot ref cleanup, child ref object: both get the node, then release it
+  PASS  PASS  refs > slot ref cleanup, child ref cleanup: both get the node, then release it
+  PASS  PASS  refs > a callback ref and an object ref both receive the node
+  PASS  PASS  refs > a child carrying its own ref prop keeps it when the slot has no ref
+  PASS  PASS  refs > swapping the slot ref releases the old ref and attaches the new one
+  PASS  PASS  refs > a Fragment child does not receive the ref
+  PASS  PASS  Button and Badge asChild > Button asChild renders <a href> with merged classes
+  PASS  PASS  Button and Badge asChild > Button asChild fires both click handlers, link first then button
+  PASS  PASS  Button and Badge asChild > Button asChild forwards the ref to the anchor
+  PASS  PASS  Button and Badge asChild > a forwardRef Button (the shape src uses) hands its ref to the anchor
+  PASS  PASS  Button and Badge asChild > Badge asChild renders the child with merged classes and props
+  PASS  PASS  non-element children > the number 0 throws
+  PASS  PASS  non-element children > an empty string renders nothing
+  PASS  PASS  non-element children > an array holding one element throws
+  PASS  PASS  non-element children > a number throws
+
+  D. added comparisons, one run each (both slots inside): 14 rows, pass 14
+  PASS  differential: lib slot against radix slot > merged props are identical for every slot/child pair of dimension 0 (16 pairs)
+  PASS  differential: lib slot against radix slot > merged props are identical for every slot/child pair of dimension 1 (16 pairs)
+  PASS  differential: lib slot against radix slot > merged props are identical for every slot/child pair of dimension 2 (25 pairs)
+  PASS  differential: lib slot against radix slot > merged props are identical for every slot/child pair of dimension 3 (9 pairs)
+  PASS  differential: lib slot against radix slot > merged props and markup are identical for every full slot/child bag pair
+  PASS  differential: lib slot against radix slot > handler onClick: order, arguments and return value match for all 9 slot/child states
+  PASS  differential: lib slot against radix slot > handler onKeyDown: order, arguments and return value match for all 9 slot/child states
+  PASS  differential: lib slot against radix slot > handler onPointerEnter: order, arguments and return value match for all 9 slot/child states
+  PASS  differential: lib slot against radix slot > handler only: order, arguments and return value match for all 9 slot/child states
+  PASS  differential: lib slot against radix slot > without any ref, radix hands a function-component child ref: null and lib leaves the key out
+  PASS  differential: lib slot against radix slot > handler order and return value are the documented ones
+  PASS  server rendering > renderToStaticMarkup is identical for both slots: Button asChild link
+  PASS  server rendering > renderToStaticMarkup is identical for both slots: Badge asChild
+  PASS  server rendering > renderToStaticMarkup is identical for both slots: described-by merge
+
+   159 pass
+   0 fail
+  Ran 159 tests across 5 files. [2.52s]
+
+COMMANDS RUN (from spikes/slot; CLAUDECODE and AI_AGENT unset when running bun
+  test, so bun prints per-test lines)
+  $ bun --version
+  1.4.3
+
+  $ bun pm ls
+  <spike> node_modules (182 installed)
+  ├── @biomejs/biome@2.5.3
+  ├── @happy-dom/global-registrator@21.0.3
+  ├── @radix-ui/react-slot@1.5.0
+  ├── @testing-library/dom@10.4.2
+  ├── @testing-library/react@16.3.3
+  ├── @testing-library/user-event@14.6.8
+  ├── @types/bun@1.4.3
+  ├── @types/react@19.2.17
+  ├── @types/react-dom@19.2.3
+  ├── radix-ui@1.8.1
+  ├── react@19.3.1
+  ├── react-dom@19.3.1
+  ├── react-server-dom-webpack@19.3.1
+  └── typescript@6.0.3
+
+  $ ./node_modules/.bin/tsc -p tsconfig.json ; ./node_modules/.bin/biome check --error-on-warnings .
+  tsc exit=0
+
+  Checked 20 files in 7ms. No fixes applied.
+  Found 1 info.
+
+  $ bun test
+   159 pass
+   0 fail
+   415 expect() calls
+  Ran 159 tests across 5 files. [2.52s]
+
+  $ bun test --rerun-each=10
+   1590 pass
+   0 fail
+   4150 expect() calls
+  Ran 1590 tests across 5 files. [23.54s]
+
+  $ bun run matrix.ts           (the MATRIX above)
+  $ bun run sabotage.ts         (rows under TESTS ARE SENSITIVE)
+  $ ./size/measure.sh           (BYTES)
+  $ NODE_ENV=production bun --conditions react-server rsc.tsx   (SERVER RENDER)
+  $ gh api repos/radix-ui/primitives/commits?path=packages/react/slot/package.json
+  $ gh api repos/radix-ui/primitives/contents/packages/react/slot/src/slot.test.tsx?ref=<sha>
+  (the GitHub results are summarised under SOURCE OF RADIX'S TESTS)
+
+MEASURED VALUES FOR FAILURES (every failure seen during the work)
+  1. extras.test.tsx, Badge asChild, first run, BOTH slots failed identically.
+     Expected (my string): <a class="badge extra mine" data-kind="status" href="/s">Live</a>
+     Received:             <a class="badge extra mine" href="/s" data-kind="status">Live</a>
+     Cause: my expectation had the attribute order wrong (child props first,
+     then the slot's extra props). Fixed the expected string; not a slot bug.
+  2. differential.test.tsx, first run, 5 of 10 failed. Radix's clone carried
+     ["ref", null] and lib/slot's did not. Not a visible markup difference.
+     Resolved by comparing shapes with a null or missing ref treated as equal
+     and by pinning the difference in its own test (DIFFERENCES 1).
+  3. rsc.tsx, first run: ReferenceError: __webpack_require__ is not defined
+     (react-server-dom-webpack's server bundle reads it at load). Fixed by
+     defining a stub on globalThis before a dynamic import.
+  4. rsc.tsx without NODE_ENV=production: with two renders in one process, the
+     first (radix) printed and the second (lib) never settled; the process sat at
+     0.0% CPU for 5 min until I killed that one PID. Each slot alone, in dev
+     mode, settled. Cause not investigated. The documented command uses
+     NODE_ENV=production, which settled both.
+  5. tsc errors fixed on the way (not test failures): Ref<HTMLElement> not
+     assignable to Ref<HTMLButtonElement> in extras.test.tsx (made trackedRef
+     generic over the element type).
+  6. biome: noThenProperty on a hand-built thenable (flight.ts rebuilt on a real
+     promise with defineProperties), noAmbiguousAnchorText on link text "link"
+     (renamed to "target"). One remaining `info` (noUselessFragments) is the
+     Fragment-child test on purpose.
+
+TESTS ARE SENSITIVE (sabotage.ts; each row replaces one piece of lib/slot.tsx,
+  runs `bun test`, and restores the file)
+  Rows pasted from `bun run sabotage.ts`, then a diff showing lib/slot.tsx came
+  back unchanged. "ported suite alone" = bun test slot.test.tsx, the 20 upstream
+  cases x 2 slots.
+  M1 handler order swapped (slot first): full suite 7 fail, ported suite alone (slot.test.tsx) 1 fail
+  M2 handler returns the slot result: full suite 4 fail, ported suite alone (slot.test.tsx) 0 fail
+  M3 style: child replaces slot: full suite 2 fail, ported suite alone (slot.test.tsx) 0 fail
+  M4 className: child first: full suite 14 fail, ported suite alone (slot.test.tsx) 1 fail
+  M5 aria-describedby: slot ids first: full suite 4 fail, ported suite alone (slot.test.tsx) 1 fail
+  M6 aria-describedby: empty ids kept: full suite 2 fail, ported suite alone (slot.test.tsx) 0 fail
+  M7 ref: child ref dropped from the composition: full suite 11 fail, ported suite alone (slot.test.tsx) 1 fail
+  M8 ref: composed ref rebuilt every render: full suite 2 fail, ported suite alone (slot.test.tsx) 2 fail
+  M9 falsy children throw: full suite 5 fail, ported suite alone (slot.test.tsx) 4 fail
+  M10 lazy unwrap removed: full suite 2 fail, ported suite alone (slot.test.tsx) 2 fail
+  M11 ref set on a Fragment child too: full suite 1 fail, ported suite alone (slot.test.tsx) 0 fail
+  M12 ref cleanup functions ignored: full suite 6 fail, ported suite alone (slot.test.tsx) 0 fail
+  M13 the number 0 renders instead of throwing: full suite 1 fail, ported suite alone (slot.test.tsx) 0 fail
+  M14 an array holding one element is accepted: full suite 1 fail, ported suite alone (slot.test.tsx) 0 fail
+  M15 aria-describedby: child value wins, no merge: full suite 4 fail, ported suite alone (slot.test.tsx) 1 fail
+  Reading: 15 of 15 breakages are caught by the full suite. Radix's own tests
+  alone catch 8: handler order, className order, aria-describedby order and the
+  no-merge case, dropping the child ref, an unstable composed ref, falsy
+  children, lazy unwrapping. They do NOT catch: a handler's return value (M2),
+  the style merge (M3), dropping empty ids (M6), a ref on a Fragment (M11), ref
+  cleanup functions (M12), the number 0 (M13), a one-element array (M14).
+  So "className and style merged" is only half covered by Radix's tests: style
+  is covered here by the differential tests, not by the ported ones.
+
+NOTES
+  Measured
+    - All counts above; every row of the matrix; bytes; the Flight payloads.
+    - Radix 1.5.0's behaviour for each documented rule (STEP 1).
+    - Two sibling-spike facts reused unchanged: happy-dom needs no polyfill for
+      these tests, and a separate preload registers it before Testing Library.
+    - Stability: the whole suite 10 times (--rerun-each=10), 1590 pass, 0 fail.
+    - src and registry: Button.tsx and Badge.tsx import only Slot; Card.tsx
+      imports nothing from Radix; AdminLayout.tsx is the only Slottable user;
+      registry/blocks/sidebar.tsx has 5 Slot sites.
+  Inferred
+    - The slot.tsx read at the commit equals the installed dist (read side by
+      side, not diffed).
+    - Slottable's advanced paths are unreachable in AdminLayout because
+      Children.only runs first.
+    - lib/slot would not compose a non-function handler value (DIFFERENCES 5).
+    - The byte saving is real for an app that uses no other Radix primitive and
+      about zero for one that does (every behavioural primitive depends on the
+      slot package).
+    - Maintenance: the packages/react/slot/package.json changed in at least 10
+      commits between 2026-06-15 and 2026-10-12 (`gh api commits?path=` showed
+      10 rows, the page size), including a "customizable mergeProps" feature
+      added on 2026-07-20 and reverted on 2026-07-28. A copy in this repository
+      would not follow those changes. Whether any of them matters to Button or
+      Badge was not checked.
+  Unverified
+    - Behaviour in a real browser (happy-dom has no layout) and hydration of a
+      server-rendered Button/Badge/AdminLayout link.
+    - The real src/components/ui/AdminLayout.tsx rendering with lib/slot (a
+      fixture stands in), and registry/blocks/sidebar.tsx with lib/slot.
+    - React 18 (not supported by lib/slot by design; the peer range is 19).
+    - Strict Mode double rendering, the React Compiler, React DevTools names.
+    - Dev-mode warnings (a few tests silence console.error and do not assert on
+      it).
+    - Why the dev-mode Flight harness hung on a second render (item 4 above).
 
 NOT RUN
-  package.json and install in spikes/slot (the folder holds only .gitignore
-    and this file)
-  Reading the installed radix-ui Slot source to confirm every merge rule
-  Fetching Radix's slot.test.tsx at the tag matching the installed version
-    (no tag looked up)
-  lib/slot.tsx (not written)
-  Every case of Radix's slot tests against radix-ui's Slot: not run
-  Every case of Radix's slot tests against lib/slot: not run
-  Callback ref and object ref both receiving the node: not run, either slot
-  A child carrying its own ref prop: not run, either slot
-  Button with asChild rendering <a href>, merged classes and both click
-    handlers: not run, either slot
-  renderToStaticMarkup identical output for both slots: not run
-  Slottable: src/components/ui/AdminLayout.tsx not read; whether lib/slot needs
-    a Slottable: not run; the alternative without one: not written
-  Minified and gzipped bytes of lib/slot and of radix-ui's Slot module: not run
-  Proof that a button module importing lib/slot pulls in no radix-ui code
-    (react external, inspect the bundle): not run
-  Button, Badge and Card sources: not read
+  The 2 upstream tests under describe.skip ("given an Input"; skipped upstream,
+    reverted there).
+  A minimal Slottable for lib/slot (decided against; cost not measured).
+  Real AdminLayout and sidebar block against lib/slot.
+  Any browser; any framework hydration run.
+  Anything under React 18.
+
+VERDICT: YES-IF AdminLayout's sidebar link is rewritten without Slottable (shown identical in 8 cases on both slots), registry/blocks/sidebar.tsx gets the slot as a registry file, and the plan's server-rendering rationale is replaced by the peer-dependency and bytes rationale.

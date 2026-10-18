@@ -1,0 +1,32 @@
+{
+  "name": "slot-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "biome check --error-on-warnings .",
+    "matrix": "bun run matrix.ts",
+    "sabotage": "bun run sabotage.ts",
+    "size": "./size/measure.sh",
+    "rsc": "NODE_ENV=production bun --conditions react-server rsc.tsx"
+  },
+  "dependencies": {
+    "@happy-dom/global-registrator": "21.0.3",
+    "@radix-ui/react-slot": "1.5.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.8",
+    "radix-ui": "1.8.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-server-dom-webpack": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.3",
+    "@types/bun": "1.4.3",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "typescript": "6.0.3"
+  }
+}
