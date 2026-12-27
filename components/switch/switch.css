@@ -20,7 +20,7 @@
   }
 
   .sp-switch {
-    --sp-switch-width: calc(var(--space-1) * 10);
+    --sp-switch-width: var(--space-10);
     --sp-switch-height: calc(var(--space-1) * 5.5);
     --sp-switch-thumb-size: var(--space-4);
     --sp-switch-thumb-end: var(--space-5);
@@ -57,7 +57,7 @@
   }
 
   .sp-switch[data-size="sm"] {
-    --sp-switch-width: calc(var(--space-1) * 8);
+    --sp-switch-width: var(--space-8);
     --sp-switch-height: calc(var(--space-1) * 4.5);
     --sp-switch-thumb-size: var(--space-3);
     --sp-switch-thumb-end: var(--space-4);

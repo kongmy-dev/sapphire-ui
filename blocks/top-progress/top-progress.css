@@ -1,0 +1,55 @@
+@layer components {
+  .sp-top-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: calc(var(--space-1) * 0.5);
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+  }
+
+  .sp-top-progress[data-active] {
+    opacity: 1;
+  }
+
+  .sp-top-progress-bar {
+    display: block;
+    width: 40%;
+    height: 100%;
+    background: var(--brand);
+    border-radius: var(--radius-pill);
+    transform: translateX(-100%);
+  }
+
+  .sp-top-progress[data-active] .sp-top-progress-bar {
+    animation: sp-top-progress-sweep 1.2s var(--ease-out-expo) infinite;
+  }
+
+  @keyframes sp-top-progress-sweep {
+    0% {
+      transform: translateX(-100%);
+    }
+
+    50% {
+      transform: translateX(120%);
+    }
+
+    100% {
+      transform: translateX(260%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sp-top-progress {
+      transition: none;
+    }
+
+    .sp-top-progress[data-active] .sp-top-progress-bar {
+      width: 100%;
+      transform: none;
+      animation: none;
+    }
+  }
+}

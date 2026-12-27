@@ -175,7 +175,20 @@ Line heights are `--leading-tight` 1.2, `--leading-snug` 1.375, `--leading-norma
 | `--shadow-lg` | `0 8px 32px rgb(10, 25, 47, 0.12), 0 4px 12px rgb(10, 25, 47, 0.07)` | Overlays |
 | `--shadow-card-hover` | `0 8px 24px rgb(10, 25, 47, 0.12)` | Interactive card on hover |
 
-Spacing is a 4px grid: `--space-1` (0.25rem) to `--space-32` (8rem), in twelve steps, and Tailwind's spacing utilities read them. Transitions are `--transition-fast` 150ms, `--transition-base` 200ms and `--transition-slow` 350ms, all `ease`.
+Spacing is a 4px grid: `--space-1` (0.25rem) to `--space-32` (8rem), in twelve steps, and Tailwind's spacing utilities read them. Motion tokens stay authoritative, fast, and opt-out under `prefers-reduced-motion`:
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--ease-snappy` | `cubic-bezier(0.2, 0, 0, 1)` | Micro-interactions: hover, active press, focus, tabs |
+| `--ease-out-expo` | `cubic-bezier(0.16, 1, 0.3, 1)` | Entrances: dialogs, sheets, popovers, disclosures |
+| `--ease-in-swift` | `cubic-bezier(0.4, 0, 1, 1)` | Exits leaving faster than entrances |
+| `--ease-spring` | `cubic-bezier(0.34, 1.25, 0.64, 1)` | Subtle confirmation settle |
+| `--duration-fast` | `140ms` | Hover, exits, tabs and tooltips |
+| `--duration-base` | `200ms` | Dialogs, popovers and disclosures |
+| `--duration-sheet` | `240ms` | Edge-anchored sheet slide-in |
+| `--transition-fast` | `140ms cubic-bezier(0.2, 0, 0, 1)` | Shorthand for snappy micro-interactions |
+| `--transition-base` | `200ms cubic-bezier(0.16, 1, 0.3, 1)` | Shorthand for standard entrances |
+| `--transition-slow` | `240ms cubic-bezier(0.16, 1, 0.3, 1)` | Shorthand for larger surface transitions |
 
 Depth comes from background contrast, not shadow. A light card has a 1px `--border` and no shadow until hover; a dark card is navy with gold highlights. Hover lift is `translateY(-2px)` with `--shadow-card-hover`. Avoid layered drop shadows.
 

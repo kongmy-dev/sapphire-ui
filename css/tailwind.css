@@ -115,6 +115,13 @@
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
   --shadow-card-hover: var(--shadow-card-hover);
+  --ease-snappy: var(--ease-snappy);
+  --ease-out-expo: var(--ease-out-expo);
+  --ease-in-swift: var(--ease-in-swift);
+  --ease-spring: var(--ease-spring);
+  --duration-fast: var(--duration-fast);
+  --duration-base: var(--duration-base);
+  --duration-sheet: var(--duration-sheet);
   --transition-fast: var(--transition-fast);
   --transition-base: var(--transition-base);
   --transition-slow: var(--transition-slow);

@@ -1,0 +1,64 @@
+@layer components {
+  .sp-status-dot {
+    --sp-status-dot-color: var(--muted-foreground);
+    --sp-status-dot-size: var(--space-2);
+
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: var(--space-4);
+    color: var(--sp-status-dot-color);
+    white-space: nowrap;
+  }
+
+  .sp-status-dot[data-tone="active"] {
+    --sp-status-dot-color: var(--success-text);
+  }
+
+  .sp-status-dot[data-tone="warning"] {
+    --sp-status-dot-color: var(--warning-text);
+  }
+
+  .sp-status-dot[data-tone="error"] {
+    --sp-status-dot-color: var(--error-text);
+  }
+
+  .sp-status-dot[data-tone="info"] {
+    --sp-status-dot-color: var(--info-text);
+  }
+
+  .sp-status-dot-indicator {
+    flex-shrink: 0;
+    width: var(--sp-status-dot-size);
+    height: var(--sp-status-dot-size);
+    background: var(--sp-status-dot-color);
+    border-radius: var(--radius-pill);
+  }
+
+  .sp-status-dot[data-pulse] .sp-status-dot-indicator {
+    animation: sp-status-pulse 2.2s var(--ease-out-expo) infinite;
+  }
+
+  @keyframes sp-status-pulse {
+    0% {
+      box-shadow: 0 0 0 0
+        color-mix(in oklab, var(--sp-status-dot-color) 42%, transparent);
+    }
+
+    70% {
+      box-shadow: 0 0 0 calc(var(--space-1) * 1.5) transparent;
+    }
+
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sp-status-dot[data-pulse] .sp-status-dot-indicator {
+      animation: none;
+    }
+  }
+}

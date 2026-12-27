@@ -1,0 +1,62 @@
+@layer components {
+  .sp-copy-value {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    max-width: 100%;
+    padding: calc(var(--space-1) * 0.5) calc(var(--space-1) * 0.5)
+      calc(var(--space-1) * 0.5) var(--space-3);
+    background: var(--background);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .sp-copy-value-label {
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+
+  .sp-copy-value-code {
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--foreground-strong);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sp-copy-value[data-copied] {
+    border-color: var(--success-border);
+  }
+
+  .sp-copy-value-icon {
+    flex-shrink: 0;
+    width: var(--space-4);
+    height: var(--space-4);
+  }
+
+  .sp-copy-value[data-copied] .sp-copy-value-icon {
+    color: var(--success-text);
+    animation: sp-copy-check var(--duration-base) var(--ease-spring);
+  }
+
+  @keyframes sp-copy-check {
+    0% {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sp-copy-value[data-copied] .sp-copy-value-icon {
+      animation: none;
+    }
+  }
+}

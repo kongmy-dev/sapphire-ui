@@ -41,6 +41,11 @@ const blocks = [
   'data-table-column-header',
   'data-table-view-options',
   'data-table',
+  'status-dot',
+  'copy-value',
+  'inline-confirm',
+  'split-inspector',
+  'top-progress',
 ];
 export const registryEntries = [
   ...components.map((name) => ({

@@ -42,6 +42,18 @@ const semanticValues: Record<string, Record<Scheme, string>> = {
     light: '#e2e8f0',
     dark: 'rgb(255,255,255,0.12)',
   },
+  '--transition-fast': {
+    light: '140ms cubic-bezier(0.2,0,0,1)',
+    dark: '140ms cubic-bezier(0.2,0,0,1)',
+  },
+  '--transition-base': {
+    light: '200ms cubic-bezier(0.16,1,0.3,1)',
+    dark: '200ms cubic-bezier(0.16,1,0.3,1)',
+  },
+  '--transition-slow': {
+    light: '240ms cubic-bezier(0.16,1,0.3,1)',
+    dark: '240ms cubic-bezier(0.16,1,0.3,1)',
+  },
 };
 
 const effective = (value: string | undefined) => normaliseValue(value ?? '');

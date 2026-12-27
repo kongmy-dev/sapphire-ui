@@ -15,7 +15,7 @@
   .sp-toast {
     --sp-toast-max-width: calc(var(--space-1) * 95);
     --sp-toast-accent: var(--success-text);
-    --sp-toast-transition: 300ms ease;
+    --sp-toast-transition: var(--transition-base);
 
     display: flex;
     gap: calc(var(--space-1) * 2.5);
@@ -61,7 +61,7 @@
     flex-shrink: 0;
     width: 1em;
     height: 1em;
-    font-size: calc(var(--space-1) * 5);
+    font-size: var(--space-5);
     line-height: 1;
     color: var(--sp-toast-accent);
   }

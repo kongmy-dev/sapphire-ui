@@ -120,6 +120,28 @@ describe('registry source ownership', () => {
     expect(admin.registryDependencies).toContain('@sapphire/tooltip');
     expect(admin.registryDependencies).toContain('@sapphire/popover');
   });
+  test('operator blocks declare button/hook dependencies and include stylesheets', () => {
+    const copy = collectItem(root, 'blocks/copy-value/copy-value.tsx');
+    expect(copy.registryDependencies).toContain('@sapphire/button');
+    expect(copy.files).toContain('hooks/use-copy-to-clipboard.ts');
+    expect(copy.files).toContain('blocks/classes.ts');
+    const confirm = collectItem(
+      root,
+      'blocks/inline-confirm/inline-confirm.tsx',
+    );
+    expect(confirm.registryDependencies).toContain('@sapphire/button');
+    const generated = generatedRegistry(root);
+    for (const name of [
+      'status-dot',
+      'copy-value',
+      'inline-confirm',
+      'split-inspector',
+      'top-progress',
+    ]) {
+      expect(generated).toContain(`"name": "${name}"`);
+      expect(generated).toContain(`blocks/${name}/${name}.css`);
+    }
+  });
   test('generated metadata stays reproducible and base has one foundations import', () => {
     expect(readFileSync(REGISTRY_SOURCE, 'utf8')).toBe(generatedRegistry(root));
     const generated = generatedRegistry(root);

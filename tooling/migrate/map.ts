@@ -132,6 +132,13 @@ export const newTokens = [
   '--ring-width',
   '--ring-offset',
   '--page-width',
+  '--ease-snappy',
+  '--ease-out-expo',
+  '--ease-in-swift',
+  '--ease-spring',
+  '--duration-fast',
+  '--duration-base',
+  '--duration-sheet',
 ] as const;
 
 export const utilityRenames = {

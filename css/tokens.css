@@ -151,7 +151,14 @@
   --shadow-card-hover: 0 8px 24px
     color-mix(in srgb, var(--brand-navy) 12%, transparent);
 
-  --transition-fast: 150ms ease;
-  --transition-base: 200ms ease;
-  --transition-slow: 350ms ease;
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-swift: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(0.34, 1.25, 0.64, 1);
+  --duration-fast: 140ms;
+  --duration-base: 200ms;
+  --duration-sheet: 240ms;
+  --transition-fast: var(--duration-fast) var(--ease-snappy);
+  --transition-base: var(--duration-base) var(--ease-out-expo);
+  --transition-slow: var(--duration-sheet) var(--ease-out-expo);
 }

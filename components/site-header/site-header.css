@@ -84,7 +84,7 @@
     font-family: var(--font-sans);
     font-size: var(--text-sm);
     font-weight: 500;
-    line-height: calc(var(--space-1) * 5);
+    line-height: var(--space-5);
     color: var(--sp-site-header-link-fg);
     text-decoration: none;
     border-radius: var(--radius-btn);

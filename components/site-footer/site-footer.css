@@ -85,7 +85,7 @@
   .sp-site-footer-link {
     font-family: var(--font-sans);
     font-size: var(--text-sm);
-    line-height: calc(var(--space-1) * 5);
+    line-height: var(--space-5);
     color: var(--sp-site-footer-link-fg);
     text-decoration: none;
     transition: color var(--transition-fast);

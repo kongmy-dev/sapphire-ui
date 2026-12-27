@@ -3,7 +3,7 @@
     --sp-toggle-height: calc(var(--space-1) * 9);
     --sp-toggle-padding-inline: var(--space-3);
     --sp-toggle-font-size: var(--text-sm);
-    --sp-toggle-line-height: calc(var(--space-1) * 5);
+    --sp-toggle-line-height: var(--space-5);
     --sp-toggle-fg: var(--foreground);
     --sp-toggle-border-width: var(--border-width);
     --sp-toggle-bg-hover: var(--background);

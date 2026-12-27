@@ -1,7 +1,7 @@
 @layer components {
   .sp-toc {
     --sp-toc-font-size: var(--text-sm);
-    --sp-toc-line-height: calc(var(--space-1) * 5);
+    --sp-toc-line-height: var(--space-5);
 
     font-family: var(--font-sans);
   }

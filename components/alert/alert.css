@@ -44,7 +44,7 @@
     width: 1em;
     height: 1em;
     margin-top: calc(var(--space-1) * 0.5);
-    font-size: calc(var(--space-1) * 5);
+    font-size: var(--space-5);
     line-height: 1;
     color: var(--sp-alert-accent);
   }
@@ -58,7 +58,7 @@
     margin-bottom: var(--space-1);
     font-size: var(--text-sm);
     font-weight: 600;
-    line-height: calc(var(--space-1) * 5);
+    line-height: var(--space-5);
     color: var(--sp-alert-accent);
   }
 

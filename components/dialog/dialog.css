@@ -33,6 +33,7 @@
     padding: 0;
     margin: 0;
     overflow: visible;
+    font-family: var(--font-sans);
     color: var(--foreground);
     background: var(--card);
     border: 0;
@@ -103,15 +104,13 @@
 
   .sp-dialog-description {
     margin: var(--space-1) 0 var(--space-2);
-    font-family: var(--font-sans);
     font-size: var(--text-sm);
-    line-height: calc(var(--space-1) * 5);
+    line-height: var(--space-5);
     color: var(--muted-foreground);
   }
 
   .sp-dialog-message {
     margin: 0;
-    font-family: var(--font-sans);
     font-size: var(--text-sm);
     line-height: var(--leading-relaxed);
     color: var(--muted-foreground);
@@ -167,10 +166,9 @@
     min-height: calc(var(--space-1) * 9);
     padding: calc(var(--space-2) - var(--sp-dialog-action-border-width))
       var(--space-4);
-    font-family: var(--font-sans);
     font-size: var(--text-sm);
     font-weight: 500;
-    line-height: calc(var(--space-1) * 5);
+    line-height: var(--space-5);
     color: var(--sp-dialog-action-fg);
     cursor: pointer;
     background: var(--sp-dialog-action-bg);
@@ -239,24 +237,24 @@
   @keyframes sp-dialog-in {
     from {
       opacity: 0;
-      transform: scale(0.96);
+      transform: scale(0.97) translateY(var(--space-1));
     }
 
     to {
       opacity: 1;
-      transform: scale(1);
+      transform: scale(1) translateY(0);
     }
   }
 
   @keyframes sp-dialog-out {
     from {
       opacity: 1;
-      transform: scale(1);
+      transform: scale(1) translateY(0);
     }
 
     to {
       opacity: 0;
-      transform: scale(0.96);
+      transform: scale(0.97) translateY(var(--space-1));
     }
   }
 

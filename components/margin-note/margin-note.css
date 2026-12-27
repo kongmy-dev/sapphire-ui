@@ -21,7 +21,7 @@
     padding: var(--space-3);
     margin-top: var(--space-2);
     font-size: var(--text-sm);
-    line-height: calc(var(--space-1) * 5);
+    line-height: var(--space-5);
     color: var(--muted-foreground);
     background: var(--background);
     border-radius: var(--radius-sm);

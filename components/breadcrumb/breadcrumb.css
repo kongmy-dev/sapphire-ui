@@ -4,7 +4,7 @@
 
     font-family: var(--font-sans);
     font-size: var(--text-sm);
-    line-height: calc(var(--space-1) * 5);
+    line-height: var(--space-5);
     color: var(--sp-breadcrumb-fg);
   }
 

@@ -1,5 +1,28 @@
 # Changelog
 
+## 4.2.0 — 2026-12-27
+
+Additive minor update introducing CSS motion primitives and operator workflow
+registry blocks (ADR-0012). Existing 4.1 consumers remain source- and
+style-compatible without migration.
+
+- `css/tokens.css` adds semantic easing and duration custom properties
+  (`--ease-snappy`, `--ease-out-expo`, `--ease-in-swift`, `--ease-spring`,
+  `--duration-fast`, `--duration-base`, `--duration-sheet`), mapped in
+  `css/tailwind.css` and documented in `DESIGN.md`. `--transition-fast`,
+  `--transition-base`, and `--transition-slow` now compose these tokens.
+- Sheet entrances tighten to `var(--duration-sheet) var(--ease-out-expo)` with
+  faster `var(--duration-fast)` exits; dialog entrances settle with a subtle
+  vertical lift; accordion animations drop a duplicate timing function; progress,
+  toast, mobile navigation, and segmented bar transitions unify on shared motion
+  tokens while keeping `sapphire.css` within the 24 KiB gzip budget.
+- The `/r/v4/` registry adds five token-driven operator blocks under `blocks/`:
+  `status-dot`, `copy-value`, `inline-confirm`, `split-inspector`, and
+  `top-progress`, each shipping with its own stylesheet and public behaviour
+  tests.
+- Adds a reusable `skills/design-studio/` methodology and generic starter
+  template for evaluating multi-variant interface options before implementation.
+
 ## 4.1.0 — 2026-10-23
 
 Owner-approved breaking update within early 4.x; existing 4.0 applications need

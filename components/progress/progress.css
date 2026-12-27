@@ -33,7 +33,7 @@
     height: 100%;
     background: var(--sp-progress-indicator-bg);
     border-radius: var(--radius-pill);
-    transition: transform 500ms ease-out;
+    transition: transform var(--transition-slow);
     transform: translateX(calc(var(--sp-progress-value) - 100%));
   }
 
@@ -41,7 +41,7 @@
     min-width: calc(var(--sp-progress-label-font-size) * 1.75);
     font-family: var(--font-mono);
     font-size: var(--sp-progress-label-font-size);
-    line-height: calc(var(--space-1) * 4);
+    line-height: var(--space-4);
     color: var(--muted-foreground);
     font-variant-numeric: tabular-nums;
   }

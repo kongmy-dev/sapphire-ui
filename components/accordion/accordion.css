@@ -23,7 +23,7 @@
     font-family: var(--font-sans);
     font-size: var(--text-sm);
     font-weight: 500;
-    line-height: calc(var(--space-1) * 5);
+    line-height: var(--space-5);
     color: var(--foreground);
     text-align: start;
     text-underline-offset: var(--space-1);
@@ -60,17 +60,17 @@
     overflow: hidden;
     font-family: var(--font-sans);
     font-size: var(--text-sm);
-    line-height: calc(var(--space-1) * 5);
+    line-height: var(--space-5);
     color: var(--muted-foreground);
   }
 
   .sp-accordion-content[data-state="open"],
   .sp-accordion-content[data-open] {
-    animation: sp-accordion-down var(--transition-base) ease-out;
+    animation: sp-accordion-down var(--transition-base);
   }
 
   .sp-accordion-content[data-state="closed"] {
-    animation: sp-accordion-up var(--transition-base) ease-out;
+    animation: sp-accordion-down var(--transition-fast) reverse;
   }
 
   .sp-accordion-body {
@@ -84,16 +84,6 @@
 
     to {
       height: var(--radix-accordion-content-height, auto);
-    }
-  }
-
-  @keyframes sp-accordion-up {
-    from {
-      height: var(--radix-accordion-content-height, auto);
-    }
-
-    to {
-      height: 0;
     }
   }
 

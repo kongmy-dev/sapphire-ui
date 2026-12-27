@@ -11,8 +11,8 @@
     --sp-mobile-nav-accent: var(--brand);
     --sp-mobile-nav-hover-bg: color-mix(in oklab, var(--white) 5%, transparent);
     --sp-mobile-nav-dim-fg: var(--on-dark-muted);
-    --sp-mobile-nav-duration: 300ms;
-    --sp-mobile-nav-easing: cubic-bezier(0.4, 0, 0.2, 1);
+    --sp-mobile-nav-duration: var(--duration-sheet);
+    --sp-mobile-nav-easing: var(--ease-out-expo);
   }
 
   .sp-mobile-nav-bar {
@@ -51,11 +51,11 @@
   }
 
   .sp-mobile-nav-toggle {
-    --sp-mobile-nav-icon-size: calc(var(--space-1) * 6);
+    --sp-mobile-nav-icon-size: var(--space-6);
   }
 
   .sp-mobile-nav-close {
-    --sp-mobile-nav-icon-size: calc(var(--space-1) * 5);
+    --sp-mobile-nav-icon-size: var(--space-5);
   }
 
   .sp-mobile-nav-icon {
@@ -184,7 +184,7 @@
     font-family: var(--font-sans);
     font-size: var(--text-sm);
     font-weight: 500;
-    line-height: calc(var(--space-1) * 5);
+    line-height: var(--space-5);
     color: color-mix(in oklab, var(--on-dark) 70%, transparent);
     text-align: left;
     text-decoration: none;
