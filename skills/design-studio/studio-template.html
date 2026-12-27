@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sapphire UI · 3-Variant Design Studio Starter</title>
+<style>
+  :root {
+    --studio-bg: #eef2f6;
+    --studio-card: #ffffff;
+    --studio-fg: #1e293b;
+    --studio-muted: #475569;
+    --studio-border: #cbd5e1;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+    background: var(--studio-bg);
+    color: var(--studio-fg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Scoped Sapphire UI Product Surface */
+  .sp-stage {
+    --background: #f4f6f8;
+    --card: #ffffff;
+    --foreground: #1e293b;
+    --foreground-strong: #0a192f;
+    --muted-foreground: #475569;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --primary: #0a192f;
+    --primary-hover: #1a3358;
+    --primary-foreground: #f1f5f9;
+    --brand: #c5a065;
+    --brand-hover: #b8904f;
+    --brand-text: #8a5a1f;
+    --accent: rgb(197 160 101 / 0.1);
+    --success: #15803d;
+    --success-bg: rgb(34 197 94 / 0.1);
+    --warning: #b45309;
+    --warning-bg: rgb(245 158 11 / 0.1);
+    --error: #b91c1c;
+    --error-bg: rgb(239 68 68 / 0.1);
+    --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-fast: 140ms;
+    --dur-base: 200ms;
+    --dur-view: 240ms;
+
+    background: var(--background);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: max-width var(--dur-base) var(--ease-out-expo);
+  }
+  .sp-stage.mobile {
+    max-width: 390px;
+    margin-inline: auto;
+    border-radius: 24px;
+    box-shadow: 0 14px 36px rgb(10 25 47 / 0.16), 0 0 0 7px #0a192f;
+  }
+  .sp-stage.mobile .hide-mobile { display: none !important; }
+  .sp-stage.mobile .stack-mobile { grid-template-columns: 1fr !important; }
+  .reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-in { animation: viewIn var(--dur-view) var(--ease-out-expo) both; }
+
+  /* Studio chrome */
+  .bar {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--studio-card); border-bottom: 1px solid var(--studio-border);
+    padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .bar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .shell { max-width: 1320px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 860px) { .shell { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--studio-card); border: 1px solid var(--studio-border); border-radius: 10px; padding: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 11px;
+    border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--studio-border); background: var(--studio-card); color: var(--studio-fg);
+    transition: background-color 140ms cubic-bezier(0.2,0,0,1), transform 90ms cubic-bezier(0.2,0,0,1);
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-navy { background: #0a192f; color: #f8fafc; border-color: #0a192f; }
+  .btn-navy:hover { background: #1a3358; }
+  .btn-gold { background: #c5a065; color: #0a192f; border-color: #c5a065; }
+  .btn-danger { background: #fff; color: #b91c1c; border-color: rgb(239 68 68 / 0.35); }
+  .btn-sm { min-height: 28px; padding: 0 9px; font-size: 12px; }
+
+  .nav-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--studio-fg);
+    font-size: 13px; font-weight: 500; cursor: pointer; text-align: left;
+  }
+  .nav-btn[aria-current="page"] { background: #0a192f; color: #f8fafc; font-weight: 600; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f4f6f8; color: #475569; border: 1px solid #e2e8f0; }
+  .pill-ok { background: rgb(34 197 94 / 0.1); color: #166534; border-color: rgb(34 197 94 / 0.25); }
+  .pill-warn { background: rgb(245 158 11 / 0.1); color: #92400e; border-color: rgb(245 158 11 / 0.28); }
+  .pill-gold { background: rgb(197 160 101 / 0.12); color: #8a5a1f; border-color: rgb(197 160 101 / 0.35); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; }
+  .input { width: 100%; min-height: 34px; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 6px; font: inherit; font-size: 13px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .split { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 14px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+  .row:last-child { border-bottom: 0; }
+  .muted { color: var(--muted-foreground); font-size: 12px; }
+  .rail { display: flex; align-items: center; gap: 0; list-style: none; padding: 0; margin: 12px 0; }
+  .rail li { flex: 1; text-align: center; font-size: 12px; position: relative; }
+  .rail li::before { content: ""; position: absolute; top: 5px; left: -50%; right: 50%; height: 2px; background: #cbd5e1; }
+  .rail li:first-child::before { display: none; }
+  .rail li[data-state="done"]::before { background: #15803d; }
+  .rail li[data-state="active"]::before { background: #c5a065; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 999px; background: #fff; border: 2px solid #cbd5e1; position: relative; z-index: 1; }
+  .rail li[data-state="done"] .dot { background: #15803d; border-color: #15803d; }
+  .rail li[data-state="active"] .dot { border: 3px solid #0a192f; box-shadow: 0 0 0 3px rgb(197 160 101 / 0.3); }
+</style>
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-group">
+      <strong style="color:#0a192f;">Sapphire Design Studio</strong>
+      <span class="pill">Generic Starter · 4 Screens × 3 Variants</span>
+    </div>
+    <div class="bar-group">
+      <button class="btn btn-sm" id="vp-desktop" onclick="setViewport('desktop')">Desktop</button>
+      <button class="btn btn-sm" id="vp-mobile" onclick="setViewport('mobile')">390px</button>
+      <button class="btn btn-sm" id="motion-btn" onclick="toggleMotion()">Motion: Snappy</button>
+      <button class="btn btn-sm btn-navy" onclick="copyShortlist()">Copy Shortlist (<span id="pick-count">0</span>/4)</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="panel">
+      <div class="muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Screens</div>
+      <nav id="screen-nav" style="display:grid;gap:4px;"></nav>
+    </aside>
+
+    <main style="display:grid;gap:12px;min-width:0;">
+      <section class="panel" style="display:grid;gap:10px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <strong id="meta-title" style="font-size:15px;color:#0a192f;"></strong>
+            <div id="meta-desc" class="muted"></div>
+          </div>
+          <button id="pick-btn" class="btn btn-sm" onclick="togglePick()">☆ Shortlist</button>
+        </div>
+        <div id="variant-tabs" class="bar-group"></div>
+        <div id="variant-note" class="muted"></div>
+      </section>
+
+      <section id="stage" class="sp-stage">
+        <div id="stage-body" style="padding:20px;min-height:420px;"></div>
+      </section>
+    </main>
+  </div>
+
+<script>
+const SCREENS = [
+  {
+    id: 'signin', title: '01 · Sign-In', desc: 'Entry surface with trusted brand cues and concise provider actions.',
+    notes: { A: 'Precision card with hairline top accent.', B: 'Split navy brand pillar with clear guarantees.', C: 'Contextual floating card with collapsible secondary option.' }
+  },
+  {
+    id: 'settings', title: '02 · Settings', desc: 'Inline-editable profile and preferences without unnecessary modal sheets.',
+    notes: { A: 'Compact vertical stack with inline edit.', B: 'Hero summary card above two balanced preference cards.', C: 'Two-column desktop console keeping key fields above the fold.' }
+  },
+  {
+    id: 'directory', title: '03 · Directory', desc: 'Filterable records with inline confirm instead of chained dialogs.',
+    notes: { A: 'Segmented filter pills and inline row confirmation.', B: 'Status cards with left semantic accent borders.', C: 'Master-detail split inspector with zero modals.' }
+  },
+  {
+    id: 'workbench', title: '04 · Review Workbench', desc: 'Staged change diff review and live status progression.',
+    notes: { A: 'Compact registry list + slide-over review drawer.', B: 'Pipeline cards with horizontal milestone rail.', C: 'Persistent split IDE workbench for side-by-side comparison.' }
+  }
+];
+
+const state = {
+  screen: 'workbench',
+  variant: 'C',
+  viewport: 'desktop',
+  reduced: false,
+  picks: {},
+  editing: false,
+  displayName: 'Alex Tan',
+  confirmId: null,
+  selectedId: 'item-1',
+  approved: false
+};
+
+const ITEMS = [
+  { id: 'item-1', name: 'Workspace API', status: 'Pending review', tone: 'warn', detail: 'v3 staged · 2 changes' },
+  { id: 'item-2', name: 'Billing Portal', status: 'Live', tone: 'ok', detail: 'v4 active · synced 5m ago' },
+  { id: 'item-3', name: 'Webhook Relay', status: 'Live', tone: 'ok', detail: 'v2 active · healthy' }
+];
+
+function renderScreen(id, v) {
+  if (id === 'signin') {
+    if (v === 'B') return `<div class="card grid-2 stack-mobile anim-in" style="padding:0;overflow:hidden;max-width:720px;margin:16px auto;">
+      <div style="background:#0a192f;color:#f1f5f9;padding:28px;display:grid;gap:14px;">
+        <span class="pill pill-gold" style="width:fit-content;">Sapphire Product</span>
+        <h2 style="margin:0;font-size:22px;font-family:Georgia,serif;">Reliable access for your workspace.</h2>
+        <div style="height:2px;width:36px;background:#c5a065;"></div>
+        <div style="font-size:12px;color:rgb(241 245 249 / 0.72);display:grid;gap:6px;">
+          <span>✓ Verified single sign-on</span><span>✓ Scoped workspace roles</span><span>✓ Auditable activity trail</span>
+        </div>
+      </div>
+      <div style="padding:28px;display:grid;gap:12px;align-content:center;">
+        <h3 style="margin:0;color:#0a192f;">Sign in</h3>
+        <button class="btn btn-navy" style="justify-content:center;">Continue with Primary SSO</button>
+        <button class="btn" style="justify-content:center;">Continue with Secondary SSO</button>
+      </div>
+    </div>`;
+    return `<div class="card anim-in" style="max-width:380px;margin:24px auto;display:grid;gap:14px;${v==='A'?'border-top:3px solid #0a192f;':''}">
+      <div><strong style="font-size:18px;color:#0a192f;">Sign in</strong><div class="muted">${v==='C'?'Returning to Workspace App':'One account across your tools.'}</div></div>
+      <button class="btn btn-navy" style="justify-content:space-between;"><span>Continue with SSO</span><span class="pill pill-gold">Last used</span></button>
+      ${v==='C'?'<div class="muted" style="text-align:center;">Switch sign-in option</div>':'<button class="btn" style="justify-content:center;">Use alternate provider</button>'}
+    </div>`;
+  }
+
+  if (id === 'settings') {
+    const nameEditor = state.editing
+      ? `<form onsubmit="event.preventDefault();state.displayName=this.n.value.trim()||'Alex Tan';state.editing=false;render();" style="display:flex;gap:8px;align-items:center;">
+          <input name="n" class="input" value="${state.displayName}" style="max-width:200px;" />
+          <button class="btn btn-sm btn-navy" type="submit">Save</button>
+          <button class="btn btn-sm" type="button" onclick="state.editing=false;render()">Esc</button>
+        </form>`
+      : `<div style="display:flex;align-items:center;gap:8px;"><strong style="font-size:16px;color:#0a192f;">${state.displayName}</strong><button class="btn btn-sm" onclick="state.editing=true;render()">Edit inline</button></div>`;
+    return `<div class="${v==='C'?'grid-2 stack-mobile':''} anim-in" style="display:grid;gap:14px;max-width:${v==='C'?'100%':'640px'};margin:0 auto;">
+      <div class="card" style="${v==='B'?'border-top:3px solid #c5a065;':''}">
+        <div class="muted" style="margin-bottom:6px;">Display name</div>
+        ${nameEditor}
+        <div class="muted" style="margin-top:8px;">Primary contact · <span class="mono">alex@example.com</span></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:600;color:#0a192f;margin-bottom:8px;">Connected Methods</div>
+        <div class="row"><span>Primary SSO</span><span class="pill pill-ok">Linked</span></div>
+        <div class="row"><span>Backup SSO</span><button class="btn btn-sm">Link</button></div>
+      </div>
+    </div>`;
+  }
+
+  if (id === 'directory') {
+    if (v === 'C') {
+      const active = ITEMS.find((i) => i.id === state.selectedId) || ITEMS[0];
+      return `<div class="split stack-mobile anim-in">
+        <div class="card" style="padding:8px;">
+          ${ITEMS.map((item) => `<button class="nav-btn" aria-current="${active.id===item.id?'page':'false'}" onclick="state.selectedId='${item.id}';render()"><span>${item.name}</span><span class="pill ${item.tone==='ok'?'pill-ok':'pill-warn'}">${item.status}</span></button>`).join('')}
+        </div>
+        <div class="card" style="display:grid;gap:10px;align-content:start;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:16px;color:#0a192f;">${active.name}</strong>
+            <span class="pill ${active.tone==='ok'?'pill-ok':'pill-warn'}">${active.status}</span>
+          </div>
+          <div class="muted">${active.detail}</div>
+        </div>
+      </div>`;
+    }
+    return `<div class="${v==='B'?'grid-2 stack-mobile':'card'} anim-in">
+      ${ITEMS.map((item) => {
+        const confirming = state.confirmId === item.id;
+        const action = confirming
+          ? `<span style="display:inline-flex;gap:6px;align-items:center;"><span class="muted">Confirm?</span><button class="btn btn-sm" onclick="state.confirmId=null;render()">Cancel</button><button class="btn btn-sm btn-navy" onclick="state.confirmId=null;render()">Revoke</button></span>`
+          : `<button class="btn btn-sm btn-danger" onclick="state.confirmId='${item.id}';render()">Revoke</button>`;
+        if (v === 'B') return `<div class="card" style="border-left:3px solid ${item.tone==='ok'?'#15803d':'#c5a065'};display:grid;gap:8px;"><div style="display:flex;justify-content:space-between;"><strong>${item.name}</strong><span class="pill ${item.tone==='ok'?'pill-ok':'pill-warn'}">${item.status}</span></div><div class="muted">${item.detail}</div><div>${action}</div></div>`;
+        return `<div class="row"><div><strong>${item.name}</strong><div class="muted">${item.detail}</div></div><div>${action}</div></div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  // workbench
+  const active = ITEMS.find((i) => i.id === state.selectedId) || ITEMS[0];
+  const rail = `<ol class="rail">
+    <li data-state="done"><span class="dot"></span><div>Fetch</div></li>
+    <li data-state="done"><span class="dot"></span><div>Validate</div></li>
+    <li data-state="${state.approved?'done':'active'}"><span class="dot"></span><div>Review</div></li>
+    <li data-state="${state.approved?'done':'pending'}"><span class="dot"></span><div>Live</div></li>
+  </ol>`;
+  const diff = `<div class="card" style="display:grid;gap:12px;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+      <div><strong style="color:#0a192f;">${active.name}</strong> <span class="pill ${state.approved?'pill-ok':'pill-warn'}">${state.approved?'v3 Live':'v3 Staged'}</span></div>
+      <div class="bar-group">
+        <button class="btn btn-sm" onclick="state.approved=false;render()">Reset</button>
+        <button class="btn btn-sm btn-navy" onclick="state.approved=true;render()">Approve v3</button>
+      </div>
+    </div>
+    ${v === 'B' ? rail : ''}
+    <div class="grid-2 stack-mobile mono">
+      <div style="padding:10px;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;text-decoration:line-through;color:#64748b;">scopes: ["read"]</div>
+      <div style="padding:10px;border-radius:6px;background:rgb(245 158 11 / 0.08);border:1px solid rgb(245 158 11 / 0.3);color:#0a192f;">scopes: ["read", "write"]</div>
+    </div>
+  </div>`;
+  if (v === 'C') return `<div class="split stack-mobile anim-in">
+    <div class="card" style="padding:8px;">${ITEMS.map((item) => `<button class="nav-btn" aria-current="${active.id===item.id?'page':'false'}" onclick="state.selectedId='${item.id}';render()"><span>${item.name}</span></button>`).join('')}</div>
+    ${diff}
+  </div>`;
+  return `<div class="anim-in" style="display:grid;gap:12px;">${diff}</div>`;
+}
+
+function render() {
+  const cur = SCREENS.find((s) => s.id === state.screen) || SCREENS[0];
+  document.getElementById('screen-nav').innerHTML = SCREENS.map((s) =>
+    `<button class="nav-btn" aria-current="${s.id===cur.id?'page':'false'}" onclick="state.screen='${s.id}';render()"><span>${s.title}</span>${state.picks[s.id]?`<span class="pill pill-gold">${state.picks[s.id]}</span>`:''}</button>`
+  ).join('');
+  document.getElementById('meta-title').textContent = cur.title;
+  document.getElementById('meta-desc').textContent = cur.desc;
+  document.getElementById('variant-tabs').innerHTML = ['A','B','C'].map((k) => {
+    const names = { A: 'A · Precision', B: 'B · Guided Rail', C: 'C · Split Inspector' };
+    return `<button class="btn btn-sm ${state.variant===k?'btn-navy':''}" onclick="state.variant='${k}';render()">${names[k]}</button>`;
+  }).join('');
+  document.getElementById('variant-note').textContent = cur.notes[state.variant];
+  const picked = state.picks[cur.id] === state.variant;
+  const pickBtn = document.getElementById('pick-btn');
+  pickBtn.textContent = picked ? `★ Shortlisted (${state.variant})` : `☆ Shortlist ${state.variant}`;
+  pickBtn.className = `btn btn-sm ${picked ? 'btn-gold' : ''}`;
+  document.getElementById('pick-count').textContent = String(Object.keys(state.picks).length);
+  const stage = document.getElementById('stage');
+  stage.classList.toggle('mobile', state.viewport === 'mobile');
+  stage.classList.toggle('reduced-motion', state.reduced);
+  document.getElementById('vp-desktop').className = `btn btn-sm ${state.viewport==='desktop'?'btn-navy':''}`;
+  document.getElementById('vp-mobile').className = `btn btn-sm ${state.viewport==='mobile'?'btn-navy':''}`;
+  document.getElementById('motion-btn').textContent = state.reduced ? 'Motion: Reduced' : 'Motion: Snappy';
+  document.getElementById('stage-body').innerHTML = renderScreen(cur.id, state.variant);
+}
+
+function setViewport(vp) { state.viewport = vp; render(); }
+function toggleMotion() { state.reduced = !state.reduced; render(); }
+function togglePick() {
+  const cur = SCREENS.find((s) => s.id === state.screen);
+  if (state.picks[cur.id] === state.variant) delete state.picks[cur.id];
+  else state.picks[cur.id] = state.variant;
+  render();
+}
+function copyShortlist() {
+  const summary = SCREENS.map((s) => `- ${s.title}: Variant ${state.picks[s.id] || 'TBD'}`).join('\n');
+  navigator.clipboard?.writeText(summary).catch(() => {});
+  alert('Shortlist copied:\n\n' + summary);
+}
+
+render();
+</script>
+</body>
+</html>
