@@ -9,10 +9,11 @@ The registry remains at /r/v4/; the legacy /r/ distribution remains frozen.
 - Revisit the narrow avatar screenshot colour tolerance in ADR-0011 when
   the pinned browser changes. The underlying circular-edge rendering cause
   remains unproven; retain the reviewed baseline and all other strict captures.
-- Follow ADR-0012 for the `4.2.0` minor release: motion tokens, sheet/accordion
-  timing polish, `/r/v4/` operator blocks (`status-dot`, `copy-value`,
-  `inline-confirm`, `split-inspector`, `top-progress`), and remote browser/visual
-  verification before publication.
+- Complete `4.2.0` release verification and publication (ADR-0012): motion tokens,
+  sheet/dialog/accordion timing polish, `/r/v4/` operator blocks (`status-dot`,
+  `copy-value`, `inline-confirm`, `split-inspector`, `top-progress`), and the
+  generalized `skills/design-studio/` skill are implemented; remote CI (`quality`,
+  `a11y`, `visual`), tagging, and npm publication remain tracked in `V4-PLAN.md`.
 
 Dependency migrations:
 

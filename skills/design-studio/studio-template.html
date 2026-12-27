@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Sapphire UI · 3-Variant Design Studio Starter</title>
+<title>Sapphire UI · Generic 3-Direction Design Studio Starter</title>
 <style>
   :root {
     --studio-bg: #eef2f6;
@@ -187,20 +187,26 @@
   <header class="bar">
     <div class="bar-group">
       <strong style="color:#0a192f;">Sapphire Design Studio</strong>
-      <span class="pill">v4.2 Starter · 4 Screens × 3 Variants</span>
+      <span class="pill">Define 3 Project Directions (A / B / C) → Export docs/DESIGN.md</span>
     </div>
     <div class="bar-group">
       <button type="button" class="btn btn-sm" id="vp-desktop" data-vp="desktop">Desktop</button>
       <button type="button" class="btn btn-sm" id="vp-mobile" data-vp="mobile">390px</button>
       <button type="button" class="btn btn-sm" id="motion-btn" data-action="toggle-motion">Motion: Snappy</button>
-      <button type="button" class="btn btn-sm btn-navy" data-action="copy-shortlist">Copy Shortlist (<span id="pick-count">0</span>/4)</button>
+      <button type="button" class="btn btn-sm btn-navy" data-action="copy-design-doc">Copy docs/DESIGN.md (<span id="pick-count">0</span>/4)</button>
     </div>
   </header>
 
   <div class="shell">
-    <aside class="panel">
-      <div class="muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Screens</div>
-      <nav id="screen-nav" style="display:grid;gap:4px;"></nav>
+    <aside class="panel" style="display:grid;gap:12px;align-content:start;">
+      <div>
+        <div class="muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Screens</div>
+        <nav id="screen-nav" style="display:grid;gap:4px;"></nav>
+      </div>
+      <div style="border-top:1px solid var(--studio-border);padding-top:10px;display:grid;gap:6px;">
+        <div class="muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Project Directions</div>
+        <div id="direction-legend" style="display:grid;gap:6px;font-size:12px;"></div>
+      </div>
     </aside>
 
     <main style="display:grid;gap:12px;min-width:0;">
@@ -226,13 +232,30 @@
   </div>
 
 <script>
+const PROJECT_NAME = 'Example Product';
+
+const DIRECTIONS = {
+  A: {
+    name: 'Direction A (Example: Compact Density)',
+    summary: 'Hairline rows, inline confirmation, and minimal chrome for high-frequency tasks.'
+  },
+  B: {
+    name: 'Direction B (Example: Guided Flow)',
+    summary: 'Explicit progression cues, balanced cards, and scannable status milestones.'
+  },
+  C: {
+    name: 'Direction C (Example: Split Workspace)',
+    summary: 'Persistent master-detail layout keeping context and actions side by side.'
+  }
+};
+
 const SCREENS = [
   {
-    id: 'signin', title: '01 · Sign-In', desc: 'Entry surface with trusted brand cues and concise provider actions.',
-    notes: { A: 'Precision card with hairline top accent.', B: 'Split navy brand pillar with clear guarantees.', C: 'Contextual floating card with collapsible secondary option.' }
+    id: 'entry', title: '01 · Entry', desc: 'Entry surface with trusted brand cues and concise actions.',
+    notes: { A: 'Compact centered card with hairline top accent.', B: 'Split navy brand pillar with clear guarantees.', C: 'Contextual card with collapsible secondary option.' }
   },
   {
-    id: 'settings', title: '02 · Settings', desc: 'Inline-editable profile and one-click CopyValue tokens without unnecessary modal sheets.',
+    id: 'settings', title: '02 · Settings', desc: 'Inline-editable preferences and one-click CopyValue identifiers without modal churn.',
     notes: { A: 'Compact vertical stack with inline edit.', B: 'Hero summary card above balanced preference cards.', C: 'Two-column desktop console keeping key fields above the fold.' }
   },
   {
@@ -240,13 +263,13 @@ const SCREENS = [
     notes: { A: 'Dense rows with inline destructive confirm.', B: 'Status cards with left semantic accent borders.', C: 'SplitInspector master-detail view with zero modals.' }
   },
   {
-    id: 'workbench', title: '04 · Review Workbench', desc: 'SplitInspector diff review with live StatusDot, CopyValue, and TopProgress transition.',
-    notes: { A: 'Compact registry list + slide-over review drawer.', B: 'Pipeline cards with horizontal milestone rail.', C: 'Persistent SplitInspector workbench for side-by-side comparison.' }
+    id: 'review', title: '04 · Review Surface', desc: 'Staged change comparison with live StatusDot, CopyValue, and TopProgress transition.',
+    notes: { A: 'Compact list with focused comparison card.', B: 'Milestone rail showing explicit review stages.', C: 'Persistent SplitInspector workbench for side-by-side comparison.' }
   }
 ];
 
 const state = {
-  screen: 'workbench',
+  screen: 'review',
   variant: 'C',
   viewport: 'desktop',
   reduced: false,
@@ -256,8 +279,7 @@ const state = {
   confirmId: null,
   copiedKey: null,
   selectedId: 'item-1',
-  approved: false,
-  loading: false
+  approved: false
 };
 
 const ITEMS = [
@@ -267,11 +289,9 @@ const ITEMS = [
 ];
 
 function pulseProgress() {
-  state.loading = true;
   const bar = document.getElementById('top-progress');
   bar.setAttribute('data-active', '');
   window.setTimeout(() => {
-    state.loading = false;
     bar.removeAttribute('data-active');
   }, 360);
 }
@@ -290,11 +310,36 @@ function renderCopyValue(label, value) {
   </span>`;
 }
 
+function buildDesignDocMarkdown() {
+  const dirRows = ['A', 'B', 'C']
+    .map((k) => `- **${k} · ${DIRECTIONS[k].name}:** ${DIRECTIONS[k].summary}`)
+    .join('\n');
+  const screenRows = SCREENS.map((s) => {
+    const pick = state.picks[s.id] || 'TBD';
+    const note = state.picks[s.id] ? s.notes[state.picks[s.id]] : 'Pending selection';
+    return `| ${s.title} | ${pick} | ${note} |`;
+  }).join('\n');
+  return `# ${PROJECT_NAME} Design Direction (docs/DESIGN.md)
+
+## Explored Directions
+${dirRows}
+
+## Locked Per-Screen Shortlist
+| Screen | Chosen Direction | Pattern & Rationale |
+| --- | --- | --- |
+${screenRows}
+
+## Guardrails (Do Not Regress)
+- Stay on Sapphire UI tokens and reduced-motion rules.
+- Keep copy concise; prefer inline edit and inline confirmation over modal chains.
+`;
+}
+
 function renderScreen(id, v) {
-  if (id === 'signin') {
+  if (id === 'entry') {
     if (v === 'B') return `<div class="card grid-2 stack-mobile anim-in" style="padding:0;overflow:hidden;max-width:720px;margin:16px auto;">
       <div style="background:#0a192f;color:#f1f5f9;padding:28px;display:grid;gap:14px;">
-        <span class="pill pill-gold" style="width:fit-content;">Sapphire Product</span>
+        <span class="pill pill-gold" style="width:fit-content;">${PROJECT_NAME}</span>
         <h2 style="margin:0;font-size:22px;font-family:Georgia,serif;">Reliable access for your workspace.</h2>
         <div style="height:2px;width:36px;background:#c5a065;"></div>
         <div style="font-size:12px;color:rgb(241 245 249 / 0.72);display:grid;gap:6px;">
@@ -402,12 +447,14 @@ function render() {
   document.getElementById('screen-nav').innerHTML = SCREENS.map((s) =>
     `<button type="button" class="nav-btn" aria-current="${s.id === cur.id ? 'page' : 'false'}" data-screen="${s.id}"><span>${s.title}</span>${state.picks[s.id] ? `<span class="pill pill-gold">${state.picks[s.id]}</span>` : ''}</button>`
   ).join('');
+  document.getElementById('direction-legend').innerHTML = ['A', 'B', 'C'].map((k) =>
+    `<div><strong style="color:#0a192f;">${k}</strong> · ${DIRECTIONS[k].name}<div class="muted">${DIRECTIONS[k].summary}</div></div>`
+  ).join('');
   document.getElementById('meta-title').textContent = cur.title;
   document.getElementById('meta-desc').textContent = cur.desc;
-  document.getElementById('variant-tabs').innerHTML = ['A', 'B', 'C'].map((k) => {
-    const names = { A: 'A · Precision', B: 'B · Guided Rail', C: 'C · Split Inspector' };
-    return `<button type="button" class="btn btn-sm ${state.variant === k ? 'btn-navy' : ''}" data-variant="${k}">${names[k]}</button>`;
-  }).join('');
+  document.getElementById('variant-tabs').innerHTML = ['A', 'B', 'C'].map((k) =>
+    `<button type="button" class="btn btn-sm ${state.variant === k ? 'btn-navy' : ''}" data-variant="${k}">${k} · ${DIRECTIONS[k].name}</button>`
+  ).join('');
   document.getElementById('variant-note').textContent = cur.notes[state.variant];
   const picked = state.picks[cur.id] === state.variant;
   const pickBtn = document.getElementById('pick-btn');
@@ -447,10 +494,10 @@ document.addEventListener('click', (event) => {
     if (state.picks[cur.id] === state.variant) delete state.picks[cur.id];
     else state.picks[cur.id] = state.variant;
     render();
-  } else if (action === 'copy-shortlist') {
-    const summary = SCREENS.map((s) => `- ${s.title}: Variant ${state.picks[s.id] || 'TBD'}`).join('\n');
-    navigator.clipboard?.writeText(summary).catch(() => {});
-    window.alert(`Shortlist copied:\n\n${summary}`);
+  } else if (action === 'copy-design-doc') {
+    const doc = buildDesignDocMarkdown();
+    navigator.clipboard?.writeText(doc).catch(() => {});
+    window.alert(`docs/DESIGN.md draft copied:\n\n${doc}`);
   } else if (action === 'edit-start') { state.editing = true; render(); }
   else if (action === 'edit-cancel') { state.editing = false; render(); }
   else if (action === 'approve-reset') { state.approved = false; render(); }

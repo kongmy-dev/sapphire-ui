@@ -8,11 +8,11 @@
   }
 
   .sp-sheet-overlay:is([data-state="open"], [data-open]) {
-    animation: sp-sheet-fade var(--transition-fast);
+    animation: sp-sheet-fade-in var(--transition-fast);
   }
 
   .sp-sheet-overlay:is([data-state="closed"], [data-closed]) {
-    animation: sp-sheet-fade var(--transition-fast) reverse;
+    animation: sp-sheet-fade-out var(--duration-fast) var(--ease-in-swift);
   }
 
   .sp-sheet {
@@ -71,7 +71,7 @@
   }
 
   .sp-sheet:is([data-state="closed"], [data-closed]) {
-    animation: sp-sheet-in var(--duration-fast) var(--sp-sheet-easing) reverse;
+    animation: sp-sheet-out var(--duration-fast) var(--ease-in-swift);
   }
 
   .sp-sheet-header {
@@ -157,17 +157,37 @@
     }
 
     to {
-      transform: translate(0, 0);
+      transform: translate(0);
     }
   }
 
-  @keyframes sp-sheet-fade {
+  @keyframes sp-sheet-out {
+    from {
+      transform: translate(0);
+    }
+
+    to {
+      transform: var(--sp-sheet-offscreen);
+    }
+  }
+
+  @keyframes sp-sheet-fade-in {
     from {
       opacity: 0;
     }
 
     to {
       opacity: 1;
+    }
+  }
+
+  @keyframes sp-sheet-fade-out {
+    from {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
     }
   }
   @media (pointer: coarse) {

@@ -208,8 +208,7 @@
     gap: var(--space-1);
     padding-top: var(--space-2);
     margin-top: var(--space-2);
-    border-top: var(--border-width) solid
-      color-mix(in oklab, var(--white) 5%, transparent);
+    border-top: var(--border-width) solid var(--sp-mobile-nav-hover-bg);
   }
 
   .sp-mobile-nav-footer {

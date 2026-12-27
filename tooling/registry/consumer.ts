@@ -62,8 +62,13 @@ export function writeConsumer(root: string, app: string, tarball: string) {
 export function consumerSource(): string {
   return `import { createRoot } from 'react-dom/client';
 import { Button } from '@/components/ui/button';
+import { CopyValue } from '@/components/ui/copy-value';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { InlineConfirm } from '@/components/ui/inline-confirm';
 import { SidebarProvider, Sidebar, SidebarTrigger, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
+import { SplitInspector, SplitInspectorList, SplitInspectorPane } from '@/components/ui/split-inspector';
+import { StatusDot } from '@/components/ui/status-dot';
+import { TopProgress } from '@/components/ui/top-progress';
 import { DataTable } from '@/components/ui/data-table';
 import { Input } from '@/components/ui/input';
 import { columnFilteringFeature, columnOrderingFeature, columnVisibilityFeature, createFilteredRowModel, createPaginatedRowModel, createSortedRowModel, filterFn_includesString, rowPaginationFeature, rowSortingFeature, sortFn_text, tableFeatures, useTable } from '@tanstack/react-table';
@@ -80,6 +85,6 @@ function TableControls() {
   return <DataTable table={table} caption="Consumer records" filters={<Input aria-label="Filter records" value={typeof filter === 'string' ? filter : ''} onChange={event => column.setFilterValue(event.currentTarget.value)} />} />;
 }
 const root = document.getElementById('root');
-if (root) createRoot(root).render(<SidebarProvider><Sidebar><SidebarContent><SidebarMenu><SidebarMenuItem><SidebarMenuButton>Overview</SidebarMenuButton></SidebarMenuItem></SidebarMenu></SidebarContent></Sidebar><main><SidebarTrigger /><Card>Package card</Card><TableControls /><Dialog><DialogTrigger asChild><Button data-consumer-custom="true">Open dialog</Button></DialogTrigger><DialogContent><DialogTitle>Vendored dialog</DialogTitle></DialogContent></Dialog></main></SidebarProvider>);
+if (root) createRoot(root).render(<SidebarProvider><TopProgress active={false} /><Sidebar><SidebarContent><SidebarMenu><SidebarMenuItem><SidebarMenuButton>Overview</SidebarMenuButton></SidebarMenuItem></SidebarMenu></SidebarContent></Sidebar><main><SidebarTrigger /><Card>Package card</Card><SplitInspector><SplitInspectorList><StatusDot tone="active" pulse>Live</StatusDot><CopyValue label="Key" value="k_live_1" /></SplitInspectorList><SplitInspectorPane aria-label="Details"><InlineConfirm triggerLabel="Revoke" destructive onConfirm={() => {}} /></SplitInspectorPane></SplitInspector><TableControls /><Dialog><DialogTrigger asChild><Button data-consumer-custom="true">Open dialog</Button></DialogTrigger><DialogContent><DialogTitle>Vendored dialog</DialogTitle></DialogContent></Dialog></main></SidebarProvider>);
 `;
 }

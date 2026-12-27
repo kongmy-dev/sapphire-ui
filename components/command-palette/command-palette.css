@@ -9,6 +9,8 @@
   .sp-command-palette {
     --sp-command-palette-max-height: 80vh;
     --sp-command-palette-muted: var(--muted-foreground);
+
+    font-family: var(--font-sans);
   }
 
   .sp-command-palette-header {
@@ -31,7 +33,8 @@
   .sp-command-palette-body {
     max-height: calc(
       var(--sp-command-palette-max-height) -
-      calc(var(--space-1) * 20)
+      var(--space-1) *
+      20
     );
     overflow-y: auto;
   }
@@ -47,7 +50,6 @@
     gap: var(--space-3);
     align-items: center;
     padding: var(--space-2) var(--space-3);
-    font-family: var(--font-sans);
     font-size: var(--text-sm);
     line-height: var(--space-5);
     color: var(--foreground);
@@ -82,7 +84,6 @@
   .sp-command-palette-empty {
     padding: var(--space-8) var(--space-4);
     margin: 0;
-    font-family: var(--font-sans);
     font-size: var(--text-sm);
     line-height: var(--space-5);
     color: var(--sp-command-palette-muted);
@@ -94,7 +95,6 @@
     gap: var(--space-3);
     align-items: center;
     padding: var(--space-2) var(--space-4);
-    font-family: var(--font-sans);
     font-size: var(--text-xs);
     line-height: var(--space-4);
     color: var(--sp-command-palette-muted);

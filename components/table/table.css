@@ -42,7 +42,6 @@
   .sp-table-head {
     padding: var(--sp-table-head-padding-block)
       var(--sp-table-head-padding-inline);
-    font-family: var(--font-sans);
     font-size: var(--sp-table-head-font-size);
     font-weight: 600;
     color: var(--muted-foreground);
@@ -96,7 +95,6 @@
     .sp-table-row[data-row="section"]
     .sp-table-cell {
     padding: var(--space-2) calc(var(--space-1) * 3.5);
-    font-family: var(--font-sans);
     font-size: var(--sp-table-head-font-size);
     font-weight: 700;
     color: var(--brand-text);
@@ -126,7 +124,7 @@
 
   @media (hover: hover) {
     .sp-table-row:hover {
-      background-color: var(--sp-table-row-bg-hover);
+      background: var(--sp-table-row-bg-hover);
     }
   }
 

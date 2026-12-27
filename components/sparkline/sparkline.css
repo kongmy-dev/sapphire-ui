@@ -11,7 +11,7 @@
   .sp-sparkline-bar {
     flex: 1;
     cursor: help;
-    background-color: var(--sp-sparkline-bar-bg);
+    background: var(--sp-sparkline-bar-bg);
     border-radius: calc(var(--space-1) * 0.5);
     opacity: 0.6;
     transition: background-color var(--transition-fast);

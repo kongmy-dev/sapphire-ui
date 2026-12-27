@@ -28,7 +28,7 @@
     outline: var(--ring-width) solid transparent;
     outline-offset: var(--ring-offset);
     box-shadow: var(--sp-input-focus);
-    transition: all var(--transition-base);
+    transition: var(--transition-base);
   }
 
   .sp-input::placeholder {

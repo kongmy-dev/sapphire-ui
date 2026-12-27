@@ -26,9 +26,11 @@ The existing shorthand tokens `--transition-fast`, `--transition-base`, and
 `--transition-slow` compose these primitives so every existing component upgrades its
 feel without adding runtime JavaScript or inflating component stylesheets. Sheet
 entrances move from `500ms ease-in-out` to `var(--duration-sheet) var(--ease-out-expo)`
-and exits reverse the slide in `var(--duration-fast)`. Accordion content animations
-drop the invalid duplicate timing keyword and read `var(--transition-base)` directly.
-Every motion rule continues to disable animations and transitions under
+and exits to `var(--duration-fast) var(--ease-in-swift)` while retaining the
+`sp-sheet-in`, `sp-sheet-out`, `sp-sheet-fade-in`, and `sp-sheet-fade-out` keyframe
+names verified by browser motion checks. Accordion content animations drop the invalid
+duplicate timing keyword and read `var(--transition-base)` directly. Every motion rule
+continues to disable animations and transitions under
 `@media (prefers-reduced-motion: reduce)`.
 
 ### Operator blocks in `/r/v4/`
@@ -43,11 +45,13 @@ budget.
 
 ### Reusable Design Studio skill
 
-Before implementing multi-screen product interfaces on Sapphire, contributors may build
-a lightweight, single-file 3-variant HTML design studio following
-`skills/design-studio/SKILL.md` and `skills/design-studio/studio-template.html`.
-Product-specific prototypes stay inside their consuming repositories; Sapphire owns only
-the generic methodology and starter template.
+Before implementing multi-screen product interfaces on Sapphire, each project defines
+three distinct, domain-specific design directions (A / B / C), evaluates them in a
+lightweight single-file HTML studio following `skills/design-studio/SKILL.md` and
+`skills/design-studio/studio-template.html`, and records the chosen directions, visual
+preferences, and guardrails in a per-project `docs/DESIGN.md` source of truth.
+Product-specific studios and `docs/DESIGN.md` files stay inside their consuming
+repositories; Sapphire owns only the generic methodology and starter template.
 
 ## Compatibility
 

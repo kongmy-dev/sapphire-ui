@@ -20,7 +20,7 @@
     border: var(--sp-card-border-width) var(--sp-card-border-style)
       var(--sp-card-border-color);
     border-radius: var(--radius-md);
-    transition: all var(--transition-base);
+    transition: var(--transition-base);
   }
 
   .sp-card[data-hoverable] {

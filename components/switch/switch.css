@@ -36,7 +36,7 @@
     padding: var(--border-width);
     cursor: pointer;
     appearance: none;
-    background-color: transparent;
+    background: transparent;
     border: 0;
     border-radius: var(--radius-pill);
     outline: var(--ring-width) solid transparent;
@@ -68,7 +68,7 @@
     display: block;
     width: var(--sp-switch-thumb-size);
     height: var(--sp-switch-thumb-size);
-    background-color: var(--white);
+    background: var(--white);
     border-radius: 50%;
     box-shadow: 0 calc(var(--space-1) * 0.25) calc(var(--space-1) * 0.75)
       color-mix(in oklab, black 15%, transparent);

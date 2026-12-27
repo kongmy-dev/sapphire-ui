@@ -19,7 +19,7 @@
     outline: var(--ring-width) solid transparent;
     outline-offset: var(--ring-offset);
     box-shadow: var(--sp-theme-toggle-focus);
-    transition: all var(--transition-fast);
+    transition: var(--transition-fast);
   }
 
   .sp-theme-toggle:focus-visible {

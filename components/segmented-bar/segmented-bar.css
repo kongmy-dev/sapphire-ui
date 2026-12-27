@@ -26,8 +26,8 @@
 
     width: var(--sp-segmented-bar-segment-share);
     height: 100%;
-    background-color: var(--sp-segmented-bar-segment-color);
-    transition: all var(--transition-slow);
+    background: var(--sp-segmented-bar-segment-color);
+    transition: var(--transition-slow);
   }
 
   .sp-segmented-bar-marker {
@@ -42,7 +42,7 @@
     border-right: calc(var(--space-1) * 0.5) solid
       var(--sp-segmented-bar-marker-color);
     opacity: 0.65;
-    transition: all var(--transition-slow);
+    transition: var(--transition-slow);
   }
 
   @media (prefers-reduced-motion: reduce) {
