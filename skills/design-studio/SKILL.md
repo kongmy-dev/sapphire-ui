@@ -42,9 +42,10 @@ Start from `skills/design-studio/studio-template.html`. Keep the prototype light
 - Include only five studio controls: **Screen switcher**, **Variant A / B / C switcher**,
   **Desktop / 390px viewport toggle**, **Motion / Reduced-Motion toggle**, and **Per-screen
   Shortlist picker** with copyable summary export.
-- Wire real micro-interactions on the critical flows (inline edit, inline confirm, filter tabs,
-  copy feedback, empty/error/loading states) so reviewers feel the snappy timing (`90–240ms`
-  expo-out curves) rather than staring at static wireframes.
+- Wire real micro-interactions on the critical flows using Sapphire's motion tokens
+  (`--ease-snappy`, `--ease-out-expo`, `--duration-fast`, `--duration-base`, `--duration-sheet`)
+  and `blocks/` operator patterns (`status-dot`, `copy-value`, `inline-confirm`, `split-inspector`,
+  `top-progress`) so reviewers feel the timing rather than staring at static wireframes.
 - Keep all domain-specific prototypes inside the consuming product repository, never in Sapphire.
 
 ## 4. Shortlist, record ADR, and phase delivery

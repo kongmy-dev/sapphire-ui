@@ -22,7 +22,6 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Scoped Sapphire UI Product Surface */
   .sp-stage {
     --background: #f4f6f8;
     --card: #ffffff;
@@ -39,23 +38,35 @@
     --brand-text: #8a5a1f;
     --accent: rgb(197 160 101 / 0.1);
     --success: #15803d;
+    --success-text: #166534;
     --success-bg: rgb(34 197 94 / 0.1);
+    --success-border: rgb(34 197 94 / 0.25);
     --warning: #b45309;
+    --warning-text: #92400e;
     --warning-bg: rgb(245 158 11 / 0.1);
+    --warning-border: rgb(245 158 11 / 0.28);
     --error: #b91c1c;
+    --error-text: #b91c1c;
     --error-bg: rgb(239 68 68 / 0.1);
+    --error-border: rgb(239 68 68 / 0.25);
     --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-    --dur-fast: 140ms;
-    --dur-base: 200ms;
-    --dur-view: 240ms;
+    --ease-in-swift: cubic-bezier(0.4, 0, 1, 1);
+    --ease-spring: cubic-bezier(0.34, 1.25, 0.64, 1);
+    --duration-fast: 140ms;
+    --duration-base: 200ms;
+    --duration-sheet: 240ms;
+    --transition-fast: var(--duration-fast) var(--ease-snappy);
+    --transition-base: var(--duration-base) var(--ease-out-expo);
+    --transition-slow: var(--duration-sheet) var(--ease-out-expo);
 
+    position: relative;
     background: var(--background);
     color: var(--foreground);
     border: 1px solid var(--border);
     border-radius: 12px;
     overflow: hidden;
-    transition: max-width var(--dur-base) var(--ease-out-expo);
+    transition: max-width var(--transition-base);
   }
   .sp-stage.mobile {
     max-width: 390px;
@@ -71,19 +82,42 @@
   }
 
   @keyframes viewIn {
-    from { opacity: 0; transform: translateY(6px); }
+    from { opacity: 0; transform: translateY(4px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  .anim-in { animation: viewIn var(--dur-view) var(--ease-out-expo) both; }
+  @keyframes statusPulse {
+    0% { box-shadow: 0 0 0 0 rgb(21 128 61 / 0.4); }
+    70% { box-shadow: 0 0 0 6px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  @keyframes progressSweep {
+    0% { transform: translateX(-100%); }
+    50% { transform: translateX(120%); }
+    100% { transform: translateX(260%); }
+  }
+  @keyframes copyPop {
+    0% { opacity: 0; transform: scale(0.7); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .anim-in { animation: viewIn var(--transition-base) both; }
 
-  /* Studio chrome */
+  .top-progress {
+    position: absolute; inset: 0 0 auto; height: 2px; overflow: hidden;
+    opacity: 0; transition: opacity var(--transition-fast); pointer-events: none;
+  }
+  .top-progress[data-active] { opacity: 1; }
+  .top-progress-bar {
+    display: block; width: 40%; height: 100%; background: var(--brand); border-radius: 999px;
+    animation: progressSweep 1.1s var(--ease-out-expo) infinite;
+  }
+
   .bar {
     position: sticky; top: 0; z-index: 20;
     background: var(--studio-card); border-bottom: 1px solid var(--studio-border);
     padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   }
   .bar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .shell { max-width: 1320px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; }
+  .shell { max-width: 1320px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px; }
   @media (max-width: 860px) { .shell { grid-template-columns: 1fr; } }
 
   .panel { background: var(--studio-card); border: 1px solid var(--studio-border); border-radius: 10px; padding: 12px; }
@@ -91,30 +125,50 @@
     display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 11px;
     border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;
     border: 1px solid var(--studio-border); background: var(--studio-card); color: var(--studio-fg);
-    transition: background-color 140ms cubic-bezier(0.2,0,0,1), transform 90ms cubic-bezier(0.2,0,0,1);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), transform 90ms var(--ease-snappy);
   }
   .btn:active { transform: scale(0.98); }
   .btn-navy { background: #0a192f; color: #f8fafc; border-color: #0a192f; }
   .btn-navy:hover { background: #1a3358; }
   .btn-gold { background: #c5a065; color: #0a192f; border-color: #c5a065; }
   .btn-danger { background: #fff; color: #b91c1c; border-color: rgb(239 68 68 / 0.35); }
+  .btn-danger-solid { background: #b91c1c; color: #fff; border-color: #b91c1c; }
   .btn-sm { min-height: 28px; padding: 0 9px; font-size: 12px; }
 
   .nav-btn {
     width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--studio-fg);
     font-size: 13px; font-weight: 500; cursor: pointer; text-align: left;
+    transition: background-color var(--transition-fast);
   }
   .nav-btn[aria-current="page"] { background: #0a192f; color: #f8fafc; font-weight: 600; }
   .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f4f6f8; color: #475569; border: 1px solid #e2e8f0; }
-  .pill-ok { background: rgb(34 197 94 / 0.1); color: #166534; border-color: rgb(34 197 94 / 0.25); }
-  .pill-warn { background: rgb(245 158 11 / 0.1); color: #92400e; border-color: rgb(245 158 11 / 0.28); }
+  .pill-ok { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
+  .pill-warn { background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-border); }
   .pill-gold { background: rgb(197 160 101 / 0.12); color: #8a5a1f; border-color: rgb(197 160 101 / 0.35); }
+  .status-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+  .status-dot-pip { width: 8px; height: 8px; border-radius: 999px; background: currentColor; }
+  .status-dot[data-tone="active"] { color: var(--success-text); }
+  .status-dot[data-tone="warning"] { color: var(--warning-text); }
+  .status-dot[data-pulse] .status-dot-pip { animation: statusPulse 2.2s var(--ease-out-expo) infinite; }
+
+  .copy-value {
+    display: inline-flex; align-items: center; gap: 8px; max-width: 100%;
+    padding: 2px 4px 2px 10px; background: var(--background); border: 1px solid var(--border); border-radius: 8px;
+  }
+  .copy-value[data-copied] { border-color: var(--success-border); }
+  .copy-check { display: inline-block; color: var(--success-text); animation: copyPop var(--duration-base) var(--ease-spring); }
+
+  .inline-confirm {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    padding: 3px 8px; border-radius: 8px; background: var(--error-bg); border: 1px solid var(--error-border);
+    animation: viewIn var(--transition-fast);
+  }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
   .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; }
   .input { width: 100%; min-height: 34px; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 6px; font: inherit; font-size: 13px; }
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .split { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 14px; }
+  .split-inspector { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 14px; align-items: start; }
   .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); }
   .row:last-child { border-bottom: 0; }
   .muted { color: var(--muted-foreground); font-size: 12px; }
@@ -133,13 +187,13 @@
   <header class="bar">
     <div class="bar-group">
       <strong style="color:#0a192f;">Sapphire Design Studio</strong>
-      <span class="pill">Generic Starter · 4 Screens × 3 Variants</span>
+      <span class="pill">v4.2 Starter · 4 Screens × 3 Variants</span>
     </div>
     <div class="bar-group">
-      <button class="btn btn-sm" id="vp-desktop" onclick="setViewport('desktop')">Desktop</button>
-      <button class="btn btn-sm" id="vp-mobile" onclick="setViewport('mobile')">390px</button>
-      <button class="btn btn-sm" id="motion-btn" onclick="toggleMotion()">Motion: Snappy</button>
-      <button class="btn btn-sm btn-navy" onclick="copyShortlist()">Copy Shortlist (<span id="pick-count">0</span>/4)</button>
+      <button type="button" class="btn btn-sm" id="vp-desktop" data-vp="desktop">Desktop</button>
+      <button type="button" class="btn btn-sm" id="vp-mobile" data-vp="mobile">390px</button>
+      <button type="button" class="btn btn-sm" id="motion-btn" data-action="toggle-motion">Motion: Snappy</button>
+      <button type="button" class="btn btn-sm btn-navy" data-action="copy-shortlist">Copy Shortlist (<span id="pick-count">0</span>/4)</button>
     </div>
   </header>
 
@@ -156,13 +210,16 @@
             <strong id="meta-title" style="font-size:15px;color:#0a192f;"></strong>
             <div id="meta-desc" class="muted"></div>
           </div>
-          <button id="pick-btn" class="btn btn-sm" onclick="togglePick()">☆ Shortlist</button>
+          <button type="button" id="pick-btn" class="btn btn-sm" data-action="toggle-pick">☆ Shortlist</button>
         </div>
         <div id="variant-tabs" class="bar-group"></div>
         <div id="variant-note" class="muted"></div>
       </section>
 
       <section id="stage" class="sp-stage">
+        <div id="top-progress" class="top-progress" role="progressbar" aria-label="Loading view">
+          <span class="top-progress-bar"></span>
+        </div>
         <div id="stage-body" style="padding:20px;min-height:420px;"></div>
       </section>
     </main>
@@ -175,16 +232,16 @@ const SCREENS = [
     notes: { A: 'Precision card with hairline top accent.', B: 'Split navy brand pillar with clear guarantees.', C: 'Contextual floating card with collapsible secondary option.' }
   },
   {
-    id: 'settings', title: '02 · Settings', desc: 'Inline-editable profile and preferences without unnecessary modal sheets.',
-    notes: { A: 'Compact vertical stack with inline edit.', B: 'Hero summary card above two balanced preference cards.', C: 'Two-column desktop console keeping key fields above the fold.' }
+    id: 'settings', title: '02 · Settings', desc: 'Inline-editable profile and one-click CopyValue tokens without unnecessary modal sheets.',
+    notes: { A: 'Compact vertical stack with inline edit.', B: 'Hero summary card above balanced preference cards.', C: 'Two-column desktop console keeping key fields above the fold.' }
   },
   {
-    id: 'directory', title: '03 · Directory', desc: 'Filterable records with inline confirm instead of chained dialogs.',
-    notes: { A: 'Segmented filter pills and inline row confirmation.', B: 'Status cards with left semantic accent borders.', C: 'Master-detail split inspector with zero modals.' }
+    id: 'directory', title: '03 · Directory', desc: 'Filterable records with StatusDot indicators and InlineConfirm instead of chained dialogs.',
+    notes: { A: 'Dense rows with inline destructive confirm.', B: 'Status cards with left semantic accent borders.', C: 'SplitInspector master-detail view with zero modals.' }
   },
   {
-    id: 'workbench', title: '04 · Review Workbench', desc: 'Staged change diff review and live status progression.',
-    notes: { A: 'Compact registry list + slide-over review drawer.', B: 'Pipeline cards with horizontal milestone rail.', C: 'Persistent split IDE workbench for side-by-side comparison.' }
+    id: 'workbench', title: '04 · Review Workbench', desc: 'SplitInspector diff review with live StatusDot, CopyValue, and TopProgress transition.',
+    notes: { A: 'Compact registry list + slide-over review drawer.', B: 'Pipeline cards with horizontal milestone rail.', C: 'Persistent SplitInspector workbench for side-by-side comparison.' }
   }
 ];
 
@@ -197,15 +254,41 @@ const state = {
   editing: false,
   displayName: 'Alex Tan',
   confirmId: null,
+  copiedKey: null,
   selectedId: 'item-1',
-  approved: false
+  approved: false,
+  loading: false
 };
 
 const ITEMS = [
-  { id: 'item-1', name: 'Workspace API', status: 'Pending review', tone: 'warn', detail: 'v3 staged · 2 changes' },
-  { id: 'item-2', name: 'Billing Portal', status: 'Live', tone: 'ok', detail: 'v4 active · synced 5m ago' },
-  { id: 'item-3', name: 'Webhook Relay', status: 'Live', tone: 'ok', detail: 'v2 active · healthy' }
+  { id: 'item-1', name: 'Workspace API', key: 'ws_live_98a2f', status: 'Pending review', tone: 'warning', detail: 'v3 staged · 2 changes' },
+  { id: 'item-2', name: 'Billing Portal', key: 'bp_live_44c1d', status: 'Live', tone: 'active', detail: 'v4 active · synced 5m ago' },
+  { id: 'item-3', name: 'Webhook Relay', key: 'wh_live_07e9b', status: 'Live', tone: 'active', detail: 'v2 active · healthy' }
 ];
+
+function pulseProgress() {
+  state.loading = true;
+  const bar = document.getElementById('top-progress');
+  bar.setAttribute('data-active', '');
+  window.setTimeout(() => {
+    state.loading = false;
+    bar.removeAttribute('data-active');
+  }, 360);
+}
+
+function renderStatus(item) {
+  const pulse = item.tone === 'active' ? 'data-pulse' : '';
+  return `<span class="status-dot" data-tone="${item.tone}" ${pulse}><span class="status-dot-pip"></span>${item.status}</span>`;
+}
+
+function renderCopyValue(label, value) {
+  const copied = state.copiedKey === value;
+  return `<span class="copy-value" ${copied ? 'data-copied' : ''}>
+    <span class="muted">${label}</span>
+    <code class="mono">${value}</code>
+    <button type="button" class="btn btn-sm" data-copy="${value}">${copied ? '<span class="copy-check">✓</span> Copied' : 'Copy'}</button>
+  </span>`;
+}
 
 function renderScreen(id, v) {
   if (id === 'signin') {
@@ -220,35 +303,35 @@ function renderScreen(id, v) {
       </div>
       <div style="padding:28px;display:grid;gap:12px;align-content:center;">
         <h3 style="margin:0;color:#0a192f;">Sign in</h3>
-        <button class="btn btn-navy" style="justify-content:center;">Continue with Primary SSO</button>
-        <button class="btn" style="justify-content:center;">Continue with Secondary SSO</button>
+        <button type="button" class="btn btn-navy" style="justify-content:center;">Continue with Primary SSO</button>
+        <button type="button" class="btn" style="justify-content:center;">Continue with Secondary SSO</button>
       </div>
     </div>`;
-    return `<div class="card anim-in" style="max-width:380px;margin:24px auto;display:grid;gap:14px;${v==='A'?'border-top:3px solid #0a192f;':''}">
-      <div><strong style="font-size:18px;color:#0a192f;">Sign in</strong><div class="muted">${v==='C'?'Returning to Workspace App':'One account across your tools.'}</div></div>
-      <button class="btn btn-navy" style="justify-content:space-between;"><span>Continue with SSO</span><span class="pill pill-gold">Last used</span></button>
-      ${v==='C'?'<div class="muted" style="text-align:center;">Switch sign-in option</div>':'<button class="btn" style="justify-content:center;">Use alternate provider</button>'}
+    return `<div class="card anim-in" style="max-width:380px;margin:24px auto;display:grid;gap:14px;${v === 'A' ? 'border-top:3px solid #0a192f;' : ''}">
+      <div><strong style="font-size:18px;color:#0a192f;">Sign in</strong><div class="muted">${v === 'C' ? 'Returning to Workspace App' : 'One account across your tools.'}</div></div>
+      <button type="button" class="btn btn-navy" style="justify-content:space-between;"><span>Continue with SSO</span><span class="pill pill-gold">Last used</span></button>
+      ${v === 'C' ? '<div class="muted" style="text-align:center;">Switch sign-in option</div>' : '<button type="button" class="btn" style="justify-content:center;">Use alternate provider</button>'}
     </div>`;
   }
 
   if (id === 'settings') {
     const nameEditor = state.editing
-      ? `<form onsubmit="event.preventDefault();state.displayName=this.n.value.trim()||'Alex Tan';state.editing=false;render();" style="display:flex;gap:8px;align-items:center;">
+      ? `<form data-form="name" style="display:flex;gap:8px;align-items:center;">
           <input name="n" class="input" value="${state.displayName}" style="max-width:200px;" />
           <button class="btn btn-sm btn-navy" type="submit">Save</button>
-          <button class="btn btn-sm" type="button" onclick="state.editing=false;render()">Esc</button>
+          <button class="btn btn-sm" type="button" data-action="edit-cancel">Esc</button>
         </form>`
-      : `<div style="display:flex;align-items:center;gap:8px;"><strong style="font-size:16px;color:#0a192f;">${state.displayName}</strong><button class="btn btn-sm" onclick="state.editing=true;render()">Edit inline</button></div>`;
-    return `<div class="${v==='C'?'grid-2 stack-mobile':''} anim-in" style="display:grid;gap:14px;max-width:${v==='C'?'100%':'640px'};margin:0 auto;">
-      <div class="card" style="${v==='B'?'border-top:3px solid #c5a065;':''}">
-        <div class="muted" style="margin-bottom:6px;">Display name</div>
+      : `<div style="display:flex;align-items:center;gap:8px;"><strong style="font-size:16px;color:#0a192f;">${state.displayName}</strong><button type="button" class="btn btn-sm" data-action="edit-start">Edit inline</button></div>`;
+    return `<div class="${v === 'C' ? 'grid-2 stack-mobile' : ''} anim-in" style="display:grid;gap:14px;max-width:${v === 'C' ? '100%' : '640px'};margin:0 auto;">
+      <div class="card" style="${v === 'B' ? 'border-top:3px solid #c5a065;' : ''}display:grid;gap:10px;">
+        <div class="muted">Display name</div>
         ${nameEditor}
-        <div class="muted" style="margin-top:8px;">Primary contact · <span class="mono">alex@example.com</span></div>
+        <div>${renderCopyValue('Workspace ID', 'org_01j9sapphire')}</div>
       </div>
       <div class="card">
         <div style="font-weight:600;color:#0a192f;margin-bottom:8px;">Connected Methods</div>
         <div class="row"><span>Primary SSO</span><span class="pill pill-ok">Linked</span></div>
-        <div class="row"><span>Backup SSO</span><button class="btn btn-sm">Link</button></div>
+        <div class="row"><span>Backup SSO</span><button type="button" class="btn btn-sm">Link</button></div>
       </div>
     </div>`;
   }
@@ -256,55 +339,59 @@ function renderScreen(id, v) {
   if (id === 'directory') {
     if (v === 'C') {
       const active = ITEMS.find((i) => i.id === state.selectedId) || ITEMS[0];
-      return `<div class="split stack-mobile anim-in">
+      return `<div class="split-inspector stack-mobile anim-in">
         <div class="card" style="padding:8px;">
-          ${ITEMS.map((item) => `<button class="nav-btn" aria-current="${active.id===item.id?'page':'false'}" onclick="state.selectedId='${item.id}';render()"><span>${item.name}</span><span class="pill ${item.tone==='ok'?'pill-ok':'pill-warn'}">${item.status}</span></button>`).join('')}
+          ${ITEMS.map((item) => `<button type="button" class="nav-btn" aria-current="${active.id === item.id ? 'page' : 'false'}" data-select-item="${item.id}"><span>${item.name}</span>${renderStatus(item)}</button>`).join('')}
         </div>
-        <div class="card" style="display:grid;gap:10px;align-content:start;">
+        <div class="card" style="display:grid;gap:12px;align-content:start;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong style="font-size:16px;color:#0a192f;">${active.name}</strong>
-            <span class="pill ${active.tone==='ok'?'pill-ok':'pill-warn'}">${active.status}</span>
+            ${renderStatus(active)}
           </div>
           <div class="muted">${active.detail}</div>
+          <div>${renderCopyValue('Key', active.key)}</div>
         </div>
       </div>`;
     }
-    return `<div class="${v==='B'?'grid-2 stack-mobile':'card'} anim-in">
+    return `<div class="${v === 'B' ? 'grid-2 stack-mobile' : 'card'} anim-in">
       ${ITEMS.map((item) => {
         const confirming = state.confirmId === item.id;
         const action = confirming
-          ? `<span style="display:inline-flex;gap:6px;align-items:center;"><span class="muted">Confirm?</span><button class="btn btn-sm" onclick="state.confirmId=null;render()">Cancel</button><button class="btn btn-sm btn-navy" onclick="state.confirmId=null;render()">Revoke</button></span>`
-          : `<button class="btn btn-sm btn-danger" onclick="state.confirmId='${item.id}';render()">Revoke</button>`;
-        if (v === 'B') return `<div class="card" style="border-left:3px solid ${item.tone==='ok'?'#15803d':'#c5a065'};display:grid;gap:8px;"><div style="display:flex;justify-content:space-between;"><strong>${item.name}</strong><span class="pill ${item.tone==='ok'?'pill-ok':'pill-warn'}">${item.status}</span></div><div class="muted">${item.detail}</div><div>${action}</div></div>`;
-        return `<div class="row"><div><strong>${item.name}</strong><div class="muted">${item.detail}</div></div><div>${action}</div></div>`;
+          ? `<span class="inline-confirm"><span style="font-size:12px;font-weight:600;color:#b91c1c;">Revoke access?</span><button type="button" class="btn btn-sm" data-confirm-cancel>Cancel</button><button type="button" class="btn btn-sm btn-danger-solid" data-confirm-commit>Revoke</button></span>`
+          : `<button type="button" class="btn btn-sm btn-danger" data-confirm-arm="${item.id}">Revoke</button>`;
+        if (v === 'B') return `<div class="card" style="border-left:3px solid ${item.tone === 'active' ? '#15803d' : '#c5a065'};display:grid;gap:8px;"><div style="display:flex;justify-content:space-between;"><strong>${item.name}</strong>${renderStatus(item)}</div><div class="muted">${item.detail}</div><div>${action}</div></div>`;
+        return `<div class="row"><div><strong>${item.name}</strong><div class="muted">${item.detail}</div></div><div class="bar-group">${renderStatus(item)}${action}</div></div>`;
       }).join('')}
     </div>`;
   }
 
-  // workbench
   const active = ITEMS.find((i) => i.id === state.selectedId) || ITEMS[0];
   const rail = `<ol class="rail">
     <li data-state="done"><span class="dot"></span><div>Fetch</div></li>
     <li data-state="done"><span class="dot"></span><div>Validate</div></li>
-    <li data-state="${state.approved?'done':'active'}"><span class="dot"></span><div>Review</div></li>
-    <li data-state="${state.approved?'done':'pending'}"><span class="dot"></span><div>Live</div></li>
+    <li data-state="${state.approved ? 'done' : 'active'}"><span class="dot"></span><div>Review</div></li>
+    <li data-state="${state.approved ? 'done' : 'pending'}"><span class="dot"></span><div>Live</div></li>
   </ol>`;
+  const statusPill = state.approved
+    ? '<span class="status-dot" data-tone="active" data-pulse><span class="status-dot-pip"></span>v3 Live</span>'
+    : '<span class="status-dot" data-tone="warning"><span class="status-dot-pip"></span>v3 Staged</span>';
   const diff = `<div class="card" style="display:grid;gap:12px;">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-      <div><strong style="color:#0a192f;">${active.name}</strong> <span class="pill ${state.approved?'pill-ok':'pill-warn'}">${state.approved?'v3 Live':'v3 Staged'}</span></div>
+      <div class="bar-group"><strong style="color:#0a192f;">${active.name}</strong>${statusPill}</div>
       <div class="bar-group">
-        <button class="btn btn-sm" onclick="state.approved=false;render()">Reset</button>
-        <button class="btn btn-sm btn-navy" onclick="state.approved=true;render()">Approve v3</button>
+        <button type="button" class="btn btn-sm" data-action="approve-reset">Reset</button>
+        <button type="button" class="btn btn-sm btn-navy" data-action="approve-commit">Approve v3</button>
       </div>
     </div>
+    <div>${renderCopyValue('Client ID', active.key)}</div>
     ${v === 'B' ? rail : ''}
     <div class="grid-2 stack-mobile mono">
       <div style="padding:10px;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;text-decoration:line-through;color:#64748b;">scopes: ["read"]</div>
       <div style="padding:10px;border-radius:6px;background:rgb(245 158 11 / 0.08);border:1px solid rgb(245 158 11 / 0.3);color:#0a192f;">scopes: ["read", "write"]</div>
     </div>
   </div>`;
-  if (v === 'C') return `<div class="split stack-mobile anim-in">
-    <div class="card" style="padding:8px;">${ITEMS.map((item) => `<button class="nav-btn" aria-current="${active.id===item.id?'page':'false'}" onclick="state.selectedId='${item.id}';render()"><span>${item.name}</span></button>`).join('')}</div>
+  if (v === 'C') return `<div class="split-inspector stack-mobile anim-in">
+    <div class="card" style="padding:8px;">${ITEMS.map((item) => `<button type="button" class="nav-btn" aria-current="${active.id === item.id ? 'page' : 'false'}" data-select-item="${item.id}"><span>${item.name}</span>${renderStatus(item)}</button>`).join('')}</div>
     ${diff}
   </div>`;
   return `<div class="anim-in" style="display:grid;gap:12px;">${diff}</div>`;
@@ -313,13 +400,13 @@ function renderScreen(id, v) {
 function render() {
   const cur = SCREENS.find((s) => s.id === state.screen) || SCREENS[0];
   document.getElementById('screen-nav').innerHTML = SCREENS.map((s) =>
-    `<button class="nav-btn" aria-current="${s.id===cur.id?'page':'false'}" onclick="state.screen='${s.id}';render()"><span>${s.title}</span>${state.picks[s.id]?`<span class="pill pill-gold">${state.picks[s.id]}</span>`:''}</button>`
+    `<button type="button" class="nav-btn" aria-current="${s.id === cur.id ? 'page' : 'false'}" data-screen="${s.id}"><span>${s.title}</span>${state.picks[s.id] ? `<span class="pill pill-gold">${state.picks[s.id]}</span>` : ''}</button>`
   ).join('');
   document.getElementById('meta-title').textContent = cur.title;
   document.getElementById('meta-desc').textContent = cur.desc;
-  document.getElementById('variant-tabs').innerHTML = ['A','B','C'].map((k) => {
+  document.getElementById('variant-tabs').innerHTML = ['A', 'B', 'C'].map((k) => {
     const names = { A: 'A · Precision', B: 'B · Guided Rail', C: 'C · Split Inspector' };
-    return `<button class="btn btn-sm ${state.variant===k?'btn-navy':''}" onclick="state.variant='${k}';render()">${names[k]}</button>`;
+    return `<button type="button" class="btn btn-sm ${state.variant === k ? 'btn-navy' : ''}" data-variant="${k}">${names[k]}</button>`;
   }).join('');
   document.getElementById('variant-note').textContent = cur.notes[state.variant];
   const picked = state.picks[cur.id] === state.variant;
@@ -330,25 +417,55 @@ function render() {
   const stage = document.getElementById('stage');
   stage.classList.toggle('mobile', state.viewport === 'mobile');
   stage.classList.toggle('reduced-motion', state.reduced);
-  document.getElementById('vp-desktop').className = `btn btn-sm ${state.viewport==='desktop'?'btn-navy':''}`;
-  document.getElementById('vp-mobile').className = `btn btn-sm ${state.viewport==='mobile'?'btn-navy':''}`;
+  document.getElementById('vp-desktop').className = `btn btn-sm ${state.viewport === 'desktop' ? 'btn-navy' : ''}`;
+  document.getElementById('vp-mobile').className = `btn btn-sm ${state.viewport === 'mobile' ? 'btn-navy' : ''}`;
   document.getElementById('motion-btn').textContent = state.reduced ? 'Motion: Reduced' : 'Motion: Snappy';
   document.getElementById('stage-body').innerHTML = renderScreen(cur.id, state.variant);
 }
 
-function setViewport(vp) { state.viewport = vp; render(); }
-function toggleMotion() { state.reduced = !state.reduced; render(); }
-function togglePick() {
-  const cur = SCREENS.find((s) => s.id === state.screen);
-  if (state.picks[cur.id] === state.variant) delete state.picks[cur.id];
-  else state.picks[cur.id] = state.variant;
+document.addEventListener('click', (event) => {
+  const el = event.target.closest('button');
+  if (!el) return;
+  if (el.dataset.vp) { state.viewport = el.dataset.vp; render(); return; }
+  if (el.dataset.screen) { state.screen = el.dataset.screen; pulseProgress(); render(); return; }
+  if (el.dataset.variant) { state.variant = el.dataset.variant; render(); return; }
+  if (el.dataset.selectItem) { state.selectedId = el.dataset.selectItem; render(); return; }
+  if (el.dataset.confirmArm) { state.confirmId = el.dataset.confirmArm; render(); return; }
+  if (el.hasAttribute('data-confirm-cancel') || el.hasAttribute('data-confirm-commit')) { state.confirmId = null; render(); return; }
+  if (el.dataset.copy) {
+    const value = el.dataset.copy;
+    navigator.clipboard?.writeText(value).catch(() => {});
+    state.copiedKey = value;
+    render();
+    window.setTimeout(() => { if (state.copiedKey === value) { state.copiedKey = null; render(); } }, 1600);
+    return;
+  }
+  const action = el.dataset.action;
+  if (action === 'toggle-motion') { state.reduced = !state.reduced; render(); }
+  else if (action === 'toggle-pick') {
+    const cur = SCREENS.find((s) => s.id === state.screen);
+    if (state.picks[cur.id] === state.variant) delete state.picks[cur.id];
+    else state.picks[cur.id] = state.variant;
+    render();
+  } else if (action === 'copy-shortlist') {
+    const summary = SCREENS.map((s) => `- ${s.title}: Variant ${state.picks[s.id] || 'TBD'}`).join('\n');
+    navigator.clipboard?.writeText(summary).catch(() => {});
+    window.alert(`Shortlist copied:\n\n${summary}`);
+  } else if (action === 'edit-start') { state.editing = true; render(); }
+  else if (action === 'edit-cancel') { state.editing = false; render(); }
+  else if (action === 'approve-reset') { state.approved = false; render(); }
+  else if (action === 'approve-commit') { state.approved = true; pulseProgress(); render(); }
+});
+
+document.addEventListener('submit', (event) => {
+  const form = event.target.closest('form[data-form="name"]');
+  if (!form) return;
+  event.preventDefault();
+  const next = form.elements.n?.value?.trim();
+  state.displayName = next || 'Alex Tan';
+  state.editing = false;
   render();
-}
-function copyShortlist() {
-  const summary = SCREENS.map((s) => `- ${s.title}: Variant ${state.picks[s.id] || 'TBD'}`).join('\n');
-  navigator.clipboard?.writeText(summary).catch(() => {});
-  alert('Shortlist copied:\n\n' + summary);
-}
+});
 
 render();
 </script>
